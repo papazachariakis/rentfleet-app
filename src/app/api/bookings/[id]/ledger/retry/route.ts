@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
+import { canWriteOps } from "@/lib/permissions";
 import { retryLedgerSubmission } from "@/lib/bookings";
 
 export async function POST(
@@ -9,6 +10,9 @@ export async function POST(
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!canWriteOps(session)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   try {

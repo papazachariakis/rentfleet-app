@@ -1,7 +1,20 @@
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from "crypto";
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHash,
+  createHmac,
+  randomBytes,
+  timingSafeEqual,
+} from "crypto";
 
 function keyFromEnv() {
-  const secret = process.env.AUTH_SECRET || "dev-secret-change-me";
+  const secret = process.env.AUTH_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("AUTH_SECRET is required in production");
+    }
+    return createHash("sha256").update("dev-secret-change-me").digest();
+  }
   return createHash("sha256").update(secret).digest();
 }
 
@@ -41,4 +54,24 @@ export function maskSecret(value: string | null | undefined) {
   const plain = openSecret(value) || value;
   if (plain.length < 8) return "••••";
   return `${plain.slice(0, 7)}…${plain.slice(-4)}`;
+}
+
+/** HMAC-SHA256 token per booking for public document downloads (agreement PDF, license scan). */
+export function signBookingAccessToken(bookingId: string, orgPublicToken: string): string {
+  return createHmac("sha256", keyFromEnv())
+    .update(`booking-doc:${bookingId}:${orgPublicToken}`)
+    .digest("base64url");
+}
+
+export function verifyBookingAccessToken(
+  bookingId: string,
+  orgPublicToken: string,
+  sig: string | null | undefined
+): boolean {
+  if (!sig || !bookingId || !orgPublicToken) return false;
+  const expected = signBookingAccessToken(bookingId, orgPublicToken);
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
 }

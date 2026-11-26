@@ -1,14 +1,17 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { verifyBookingAccessToken } from "@/lib/secret-box";
 
 export async function GET(
   req: Request,
   ctx: { params: Promise<{ id: string }> }
 ) {
   const { id } = await ctx.params;
-  const token = new URL(req.url).searchParams.get("token") || "";
-  if (!token) {
-    return NextResponse.json({ error: "Missing token" }, { status: 400 });
+  const sp = new URL(req.url).searchParams;
+  const token = sp.get("token") || "";
+  const sig = sp.get("sig") || "";
+  if (!token || !verifyBookingAccessToken(id, token, sig)) {
+    return NextResponse.json({ error: "Μη εξουσιοδοτημένη πρόσβαση" }, { status: 403 });
   }
 
   const booking = await prisma.booking.findFirst({

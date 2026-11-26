@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
+import { canWriteOps } from "@/lib/permissions";
 
 const schema = z.object({
   firstName: z.string().min(1),
@@ -30,6 +31,7 @@ export async function GET() {
 export async function POST(req: Request) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!canWriteOps(session)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   try {
     const body = schema.parse(await req.json());
     const customer = await prisma.customer.create({

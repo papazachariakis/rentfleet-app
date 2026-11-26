@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/session";
+import { canWriteOps } from "@/lib/permissions";
 import { checkoutBooking } from "@/lib/bookings";
 
 const schema = z.object({
@@ -19,6 +20,9 @@ export async function POST(
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!canWriteOps(session)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   try {

@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
 import { appOrigin } from "@/lib/stripe";
 import { buildAgreementPdf } from "@/lib/agreement-pdf";
+import { signBookingAccessToken } from "@/lib/secret-box";
 import { loadBookingDocPayload } from "@/lib/booking-documents";
 
 async function sendViaResend(input: {
@@ -77,12 +78,13 @@ export async function sendBookingConfirmationEmail(bookingId: string) {
   const successUrl = token
     ? `${origin}/book/${token}/success?booking=${booking.id}`
     : origin;
+  const docSig = token ? signBookingAccessToken(booking.id, token) : "";
   const agreementPublicUrl = token
-    ? `${origin}/api/public/booking/${booking.id}/agreement-pdf?token=${encodeURIComponent(token)}`
+    ? `${origin}/api/public/booking/${booking.id}/agreement-pdf?token=${encodeURIComponent(token)}&sig=${encodeURIComponent(docSig)}`
     : "";
   const licensePublicUrl =
     token && licenseScan?.licenseScanCreatedAt
-      ? `${origin}/api/public/booking/${booking.id}/license-scan?token=${encodeURIComponent(token)}`
+      ? `${origin}/api/public/booking/${booking.id}/license-scan?token=${encodeURIComponent(token)}&sig=${encodeURIComponent(docSig)}`
       : "";
 
   const vehicleLabel = booking.vehicle

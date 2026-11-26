@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
+import { canWriteOps } from "@/lib/permissions";
 import { BLOCKING_STATUSES } from "@/lib/bookings";
 import { isR2Configured, r2DeleteByPublicUrl } from "@/lib/r2";
 
@@ -49,6 +50,7 @@ export async function PATCH(
 ) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!canWriteOps(session)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   try {
     const { id } = await ctx.params;
@@ -139,6 +141,7 @@ export async function DELETE(
 ) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!canWriteOps(session)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const { id } = await ctx.params;
   const existing = await owned(id, session.organizationId);

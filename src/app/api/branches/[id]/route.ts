@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
+import { canManageSettings } from "@/lib/permissions";
 
 const schema = z.object({
   name: z.string().min(1).optional(),
@@ -21,6 +22,7 @@ export async function PATCH(
 ) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!canManageSettings(session)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   try {
     const { id } = await ctx.params;

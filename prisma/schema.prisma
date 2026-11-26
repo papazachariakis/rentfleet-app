@@ -581,4 +581,7 @@ model Invoice {
   booking        Booking?     @relation(fields: [bookingId], references: [id])
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, issuedAt])
+  @@index([bookingId])
 }

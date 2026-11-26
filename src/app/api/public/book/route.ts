@@ -8,6 +8,7 @@ import {
   appOrigin,
   getOrgStripe,
   orgCanAcceptPayments,
+  orgUsesDemoStripe,
 } from "@/lib/stripe";
 import {
   isAllowedPublicOrigin,
@@ -208,6 +209,32 @@ export async function POST(req: Request) {
           totalAmount: priced.totalAmount,
           days: priced.days,
           redirectTo: externalBase ? `${successPath}` : localSuccess,
+        })
+      );
+    }
+
+    // Demo Stripe keys → simulated checkout until real keys are configured
+    if (orgUsesDemoStripe(org)) {
+      const demoSessionId = `demo_${booking.id}`;
+      await prisma.booking.update({
+        where: { id: booking.id },
+        data: { stripeSessionId: demoSessionId },
+      });
+      const demoPay = new URL(`${origin}/book/demo-pay`);
+      demoPay.searchParams.set("booking", booking.id);
+      demoPay.searchParams.set("token", body.token);
+      demoPay.searchParams.set("success", successPath);
+      demoPay.searchParams.set("cancel", cancelPath);
+      return withPublicCors(
+        req,
+        NextResponse.json({
+          ok: true,
+          paid: false,
+          demo: true,
+          checkoutUrl: demoPay.toString(),
+          bookingId: booking.id,
+          code: booking.code,
+          totalAmount: priced.totalAmount,
         })
       );
     }

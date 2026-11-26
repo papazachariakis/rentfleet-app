@@ -2,8 +2,16 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 
 const COOKIE = "rentfleet_session";
-const secret = () =>
-  new TextEncoder().encode(process.env.AUTH_SECRET || "dev-secret");
+const secret = () => {
+  const value = process.env.AUTH_SECRET;
+  if (!value) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("AUTH_SECRET is required in production");
+    }
+    return new TextEncoder().encode("dev-secret");
+  }
+  return new TextEncoder().encode(value);
+};
 
 export type SessionUser = {
   id: string;

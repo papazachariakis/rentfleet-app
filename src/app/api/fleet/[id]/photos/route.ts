@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "crypto";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
+import { canWriteOps } from "@/lib/permissions";
 import {
   isR2Configured,
   r2DeleteByPublicUrl,
@@ -33,6 +34,9 @@ export async function POST(
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!canWriteOps(session)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
   if (!isR2Configured()) {
     return NextResponse.json(
@@ -107,6 +111,9 @@ export async function DELETE(
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!canWriteOps(session)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   const { id } = await ctx.params;
