@@ -10,9 +10,9 @@ export default async function CalendarPage() {
 
   const now = new Date();
   const from = new Date(now);
-  from.setDate(from.getDate() - 7);
+  from.setDate(from.getDate() - 90);
   const to = new Date(now);
-  to.setDate(to.getDate() + 45);
+  to.setDate(to.getDate() + 365);
 
   const [vehicles, bookings] = await Promise.all([
     prisma.vehicle.findMany({

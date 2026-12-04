@@ -114,6 +114,36 @@ export function MonthlyBookingCalendar({
     [bookings]
   );
 
+  const monthBookingsCount = useMemo(() => {
+    const mStart = new Date(
+      monthDate.getFullYear(),
+      monthDate.getMonth(),
+      1
+    ).getTime();
+    const mEnd = new Date(
+      monthDate.getFullYear(),
+      monthDate.getMonth() + 1,
+      1
+    ).getTime();
+    return activeBookings.filter((b) => {
+      const p = startOfDay(new Date(b.pickupAt)).getTime();
+      const r = addDays(startOfDay(new Date(b.returnAt)), 1).getTime();
+      return p < mEnd && r > mStart;
+    }).length;
+  }, [activeBookings, monthDate]);
+
+  const nearestBookingMonth = useMemo(() => {
+    if (monthBookingsCount > 0 || activeBookings.length === 0) return null;
+    const sorted = [...activeBookings].sort(
+      (a, b) => new Date(a.pickupAt).getTime() - new Date(b.pickupAt).getTime()
+    );
+    const upcoming =
+      sorted.find((b) => new Date(b.returnAt).getTime() >= today.getTime()) ||
+      sorted[sorted.length - 1];
+    const d = new Date(upcoming.pickupAt);
+    return new Date(d.getFullYear(), d.getMonth(), 1);
+  }, [activeBookings, monthBookingsCount, today]);
+
   function prevMonth() {
     setMonthDate((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1));
   }
@@ -164,6 +194,35 @@ export function MonthlyBookingCalendar({
           <div key={d}>{d}</div>
         ))}
       </div>
+
+      {monthBookingsCount === 0 ? (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs text-amber-900">
+          <span>
+            Δεν υπάρχουν κρατήσεις για τον μήνα <strong>{monthLabel}</strong>.
+          </span>
+          {nearestBookingMonth ? (
+            <button
+              type="button"
+              onClick={() => setMonthDate(nearestBookingMonth)}
+              className="rounded-md bg-amber-600 px-2.5 py-1 font-medium text-white hover:bg-amber-700"
+            >
+              Μετάβαση σε μήνα με κρατήσεις (
+              {nearestBookingMonth.toLocaleDateString("el-GR", {
+                month: "long",
+                year: "numeric",
+              })}
+              )
+            </button>
+          ) : (
+            <Link
+              href="/bookings/new"
+              className="rounded-md bg-accent px-2.5 py-1 font-medium text-white hover:bg-accent-dark"
+            >
+              + Νέα κράτηση
+            </Link>
+          )}
+        </div>
+      ) : null}
 
       {/* Week rows with pill bars */}
       <div className="divide-y divide-slate-100">
