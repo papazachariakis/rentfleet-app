@@ -34,6 +34,11 @@ type Props = {
   dailyRate?: number;
   depositAmount?: number;
   discountAmount?: number;
+  totalAmount?: number;
+  paidAmount?: number;
+  paymentStatus?: string;
+  paymentMethod?: string | null;
+  extraKmCharge?: number;
 };
 
 async function filesToDataUrls(files: FileList | null, max = 6) {
@@ -77,8 +82,45 @@ export function BookingOps({
   dailyRate: initialDailyRate = 0,
   depositAmount: initialDeposit = 0,
   discountAmount: initialDiscount = 0,
+  totalAmount = 0,
+  paidAmount: initialPaidAmount = 0,
+  paymentStatus: initialPaymentStatus = "UNPAID",
+  paymentMethod: initialPaymentMethod = null,
+  extraKmCharge = 0,
 }: Props) {
   const router = useRouter();
+  const [payInput, setPayInput] = useState("");
+  const [payMethod, setPayMethod] = useState<"CASH" | "CARD" | "BANK">(
+    initialPaymentMethod === "CARD" || initialPaymentMethod === "BANK"
+      ? initialPaymentMethod
+      : "CASH"
+  );
+  const [payLoading, setPayLoading] = useState(false);
+  const [payMsg, setPayMsg] = useState("");
+  const balanceDue = Math.max(
+    0,
+    Math.round((totalAmount - initialPaidAmount) * 100) / 100
+  );
+
+  async function recordPayment(amount: number, mode: "add" | "set" = "add") {
+    if (Number.isNaN(amount) || amount < 0) return;
+    setPayLoading(true);
+    setPayMsg("");
+    const res = await fetch(`/api/bookings/${bookingId}/payment`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ amount, mode, paymentMethod: payMethod }),
+    });
+    setPayLoading(false);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      setPayMsg(data.error || "Αποτυχία καταγραφής πληρωμής");
+      return;
+    }
+    setPayInput("");
+    setPayMsg("Η πληρωμή καταγράφηκε.");
+    router.refresh();
+  }
   const [odometerKm, setOdometerKm] = useState(String(defaultOdometer ?? ""));
   const [fuelLevel, setFuelLevel] = useState(defaultFuel || "Full");
   const [notes, setNotes] = useState("");
@@ -224,6 +266,100 @@ export function BookingOps({
 
   return (
     <div className="space-y-4">
+      <Card>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-lg">Πληρωμή &amp; Υπόλοιπο</h2>
+          <Badge
+            tone={
+              initialPaymentStatus === "PAID"
+                ? "success"
+                : initialPaymentStatus === "PARTIAL"
+                  ? "warning"
+                  : "neutral"
+            }
+          >
+            {initialPaymentStatus === "PAID"
+              ? "Εξοφλημένη"
+              : initialPaymentStatus === "PARTIAL"
+                ? "Προκαταβολή / Μερική"
+                : "Απλήρωτη"}
+          </Badge>
+        </div>
+        <div className="mt-3 grid grid-cols-3 gap-2 rounded-lg bg-slate-50 p-3 text-sm">
+          <div>
+            <p className="text-xs text-muted">Σύνολο</p>
+            <p className="font-semibold">{totalAmount.toFixed(2)} €</p>
+          </div>
+          <div>
+            <p className="text-xs text-muted">Πληρωμένο</p>
+            <p className="font-semibold text-emerald-700">
+              {initialPaidAmount.toFixed(2)} €
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-muted">Υπόλοιπο</p>
+            <p
+              className={`font-semibold ${
+                balanceDue > 0 ? "text-amber-700" : "text-emerald-700"
+              }`}
+            >
+              {balanceDue.toFixed(2)} €
+            </p>
+          </div>
+        </div>
+        {extraKmCharge > 0 ? (
+          <p className="mt-2 text-xs text-amber-800">
+            Περιλαμβάνει χρέωση επιπλέον χιλιομέτρων:{" "}
+            <strong>+{extraKmCharge.toFixed(2)} €</strong>
+          </p>
+        ) : null}
+        <div className="mt-3 flex flex-wrap items-end gap-2">
+          <div className="w-28">
+            <Label>Ποσό (€)</Label>
+            <Input
+              type="number"
+              min={0}
+              step="0.01"
+              value={payInput}
+              onChange={(e) => setPayInput(e.target.value)}
+              placeholder={balanceDue > 0 ? String(balanceDue) : "0"}
+            />
+          </div>
+          <div className="w-32">
+            <Label>Τρόπος</Label>
+            <select
+              value={payMethod}
+              onChange={(e) =>
+                setPayMethod(e.target.value as "CASH" | "CARD" | "BANK")
+              }
+              className="w-full rounded-lg border border-border bg-white px-2.5 py-2 text-sm"
+            >
+              <option value="CASH">Μετρητά</option>
+              <option value="CARD">Κάρτα (POS)</option>
+              <option value="BANK">Τράπεζα</option>
+            </select>
+          </div>
+          <Button
+            type="button"
+            disabled={payLoading || !payInput}
+            onClick={() => void recordPayment(Number(payInput), "add")}
+          >
+            + Προσθήκη
+          </Button>
+          {balanceDue > 0 ? (
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={payLoading}
+              onClick={() => void recordPayment(totalAmount, "set")}
+            >
+              Εξόφληση ({balanceDue.toFixed(2)} €)
+            </Button>
+          ) : null}
+        </div>
+        {payMsg ? <p className="mt-2 text-xs text-accent">{payMsg}</p> : null}
+      </Card>
+
       <Card>
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="font-display text-lg">Desk ops</h2>

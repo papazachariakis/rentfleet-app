@@ -338,6 +338,11 @@ export default async function BookingDetailPage({
             dailyRate={booking.dailyRate}
             depositAmount={booking.depositAmount}
             discountAmount={booking.discountAmount}
+            totalAmount={booking.totalAmount}
+            paidAmount={booking.paidAmount}
+            paymentStatus={booking.paymentStatus}
+            paymentMethod={booking.paymentMethod}
+            extraKmCharge={booking.extraKmCharge}
           />
         </div>
       </div>

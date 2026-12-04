@@ -44,6 +44,7 @@ export function PublicBookForm({
   brandPrimary: _brandPrimary,
   partnerToken,
   partnerName,
+  allowPayLater = true,
 }: {
   token: string;
   orgName: string;
@@ -51,6 +52,7 @@ export function PublicBookForm({
   branches: Branch[];
   extras: Extra[];
   paymentsEnabled: boolean;
+  allowPayLater?: boolean;
   brandPrimary?: string;
   /** Ιδιωτικό token συμφωνίας broker/ξενοδοχείου */
   partnerToken?: string;
@@ -61,6 +63,7 @@ export function PublicBookForm({
   const router = useRouter();
   const search = useSearchParams();
   const cancelled = search.get("cancelled") === "1";
+  const [payLater, setPayLater] = useState(false);
 
   const pickupDefault = new Date();
   pickupDefault.setMinutes(0, 0, 0);
@@ -207,6 +210,7 @@ export function PublicBookForm({
         extraIds,
         licenseFrontImage: licenseImages.frontImageDataUrl || null,
         licenseBackImage: licenseImages.backImageDataUrl || null,
+        payLater: paymentsEnabled && allowPayLater ? payLater : false,
       }),
     });
     const data = await res.json().catch(() => ({}));
@@ -565,6 +569,60 @@ export function PublicBookForm({
         </div>
       </Card>
 
+      {paymentsEnabled && allowPayLater ? (
+        <Card>
+          <h2 className="font-display text-lg">Τρόπος πληρωμής</h2>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <label
+              className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 text-sm transition ${
+                !payLater
+                  ? "border-accent bg-accent/5"
+                  : "border-border hover:bg-slate-50"
+              }`}
+            >
+              <input
+                type="radio"
+                name="payMode"
+                checked={!payLater}
+                onChange={() => setPayLater(false)}
+                className="mt-0.5 accent-accent"
+              />
+              <div>
+                <p className="font-medium text-ink">
+                  Πληρωμή τώρα (κάρτα χρεωστική ή πιστωτική)
+                </p>
+                <p className="text-xs text-muted">
+                  Άμεση επιβεβαίωση κράτησης με ασφαλή online πληρωμή.
+                </p>
+              </div>
+            </label>
+            <label
+              className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 text-sm transition ${
+                payLater
+                  ? "border-accent bg-accent/5"
+                  : "border-border hover:bg-slate-50"
+              }`}
+            >
+              <input
+                type="radio"
+                name="payMode"
+                checked={payLater}
+                onChange={() => setPayLater(true)}
+                className="mt-0.5 accent-accent"
+              />
+              <div>
+                <p className="font-medium text-ink">
+                  Πληρωμή στην παραλαβή (Pay Later)
+                </p>
+                <p className="text-xs text-muted">
+                  Κάνε κράτηση τώρα χωρίς κάρτα και πλήρωσε στο γραφείο.
+                </p>
+              </div>
+            </label>
+          </div>
+        </Card>
+      ) : null}
+
       {error ? <p className="text-sm text-danger">{error}</p> : null}
 
       <Button
@@ -580,7 +638,7 @@ export function PublicBookForm({
       >
         {loading
           ? "Περίμενε…"
-          : paymentsEnabled
+          : paymentsEnabled && !(allowPayLater && payLater)
             ? "Συνέχεια στην πληρωμή"
             : "Υποβολή κράτησης"}
       </Button>

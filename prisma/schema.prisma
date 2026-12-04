@@ -55,6 +55,18 @@ model Organization {
   stripeDetailsSubmitted Boolean  @default(false)
   stripeOnboardedAt      DateTime?
   stripeAccountId        String?  @unique
+  /** Επιλογή «Πληρωμή στην παραλαβή (Pay Later)» στο online booking */
+  allowPayLater          Boolean  @default(true)
+  /** STRIPE | VIVA — ενεργή πύλη online πληρωμών */
+  paymentProvider        String   @default("STRIPE")
+  /** Viva Wallet Smart Checkout */
+  vivaClientId           String?
+  vivaClientSecret       String?
+  vivaSourceCode         String?
+  vivaSandbox            Boolean  @default(true)
+  /** Προεπιλεγμένο όριο χιλιομέτρων/ημέρα & χρέωση €/επιπλέον km */
+  defaultDailyKmLimit    Int?
+  defaultExtraKmRate     Float?
   /** White-label public booking */
   brandPrimary           String?  @default("#1b6ca8")
   brandAccent            String?  @default("#0f1c2e")
@@ -470,9 +482,18 @@ model Booking {
   depositAmount        Float     @default(0)
   /** UNPAID | PENDING | PAID | PARTIAL | REFUNDED | FAILED */
   paymentStatus        String    @default("UNPAID")
+  /** Ποσό που έχει εισπραχθεί (για προκαταβολή / μερικές πληρωμές) */
+  paidAmount           Float     @default(0)
+  /** CARD | CASH | BANK | STRIPE | VIVA */
+  paymentMethod        String?
   stripeSessionId      String?   @unique
   stripePaymentIntent  String?
+  vivaOrderCode        String?
   paidAt               DateTime?
+  /** Όριο km/ημέρα, χρέωση €/km και τελική χρέωση extra km στο check-in */
+  kmLimitPerDay        Int?
+  extraKmRate          Float?
+  extraKmCharge        Float     @default(0)
   /** CDW | SCDW | TP | PAI — JSON λίστα καλύψεων */
   coveragesJson        String?
   notes                String?

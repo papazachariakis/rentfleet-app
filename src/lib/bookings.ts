@@ -479,11 +479,42 @@ export async function checkinBooking(input: {
       vehicle: true,
       returnBranch: true,
       organization: true,
+      inspections: {
+        where: { kind: "PICKUP" },
+        orderBy: { inspectedAt: "desc" },
+        take: 1,
+      },
     },
   });
   if (!booking) throw new Error("NOT_FOUND");
   if (!booking.vehicle) throw new Error("NO_VEHICLE");
   if (booking.status !== "CHECKED_OUT") throw new Error("INVALID_STATUS");
+
+  // Αυτόματος υπολογισμός επιπλέον χιλιομέτρων (αν έχει οριστεί όριο km/ημέρα)
+  const kmLimitPerDay =
+    booking.kmLimitPerDay ?? booking.organization.defaultDailyKmLimit ?? null;
+  const extraKmRate =
+    booking.extraKmRate ?? booking.organization.defaultExtraKmRate ?? null;
+  const pickupKm =
+    booking.inspections[0]?.odometerKm ?? booking.vehicle.odometerKm ?? null;
+  let extraKmCharge = 0;
+  let extraKmDriven = 0;
+  if (
+    kmLimitPerDay &&
+    kmLimitPerDay > 0 &&
+    extraKmRate &&
+    extraKmRate > 0 &&
+    input.odometerKm != null &&
+    pickupKm != null &&
+    input.odometerKm > pickupKm
+  ) {
+    const allowedKm = Math.max(1, booking.days) * kmLimitPerDay;
+    const drivenKm = input.odometerKm - pickupKm;
+    if (drivenKm > allowedKm) {
+      extraKmDriven = drivenKm - allowedKm;
+      extraKmCharge = Math.round(extraKmDriven * extraKmRate * 100) / 100;
+    }
+  }
 
   const mode = resolveClientLedgerMode(booking.organization.clientLedgerMode);
   const returnAt = new Date();
@@ -521,6 +552,13 @@ export async function checkinBooking(input: {
         status: "CHECKED_IN",
         aadeReturnAt: returnAt,
         aadeLedgerStatus: ledgerStatus,
+        ...(extraKmCharge > 0
+          ? {
+              extraKmCharge,
+              totalAmount:
+                Math.round((booking.totalAmount + extraKmCharge) * 100) / 100,
+            }
+          : {}),
         // Διαγραφή σάρωσης διπλώματος μετά την ολοκλήρωση επιστροφής
         licenseScanPdf: null,
         licenseScanCreatedAt: null,
@@ -544,7 +582,7 @@ export async function checkinBooking(input: {
     console.error("invoice on checkin", e);
   }
 
-  return { inspection, ledger: ledgerResult, invoice };
+  return { inspection, ledger: ledgerResult, invoice, extraKmCharge, extraKmDriven };
 }
 
 export { makeBookingCode };

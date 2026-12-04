@@ -10,6 +10,7 @@ import {
   orgCanAcceptPayments,
   orgUsesDemoStripe,
 } from "@/lib/stripe";
+import { createVivaSmartCheckoutOrder, orgCanAcceptViva } from "@/lib/viva";
 import {
   isAllowedPublicOrigin,
   publicOptions,
@@ -42,6 +43,8 @@ const schema = z.object({
   returnBaseUrl: z.string().url().optional().nullable(),
   /** Ιδιωτικό token συμφωνίας broker/ξενοδοχείου */
   partnerToken: z.string().optional().nullable(),
+  /** Επιλογή «Πληρωμή στην παραλαβή (Pay Later)» */
+  payLater: z.boolean().optional(),
 });
 
 export async function OPTIONS(req: Request) {
@@ -66,6 +69,12 @@ export async function POST(req: Request) {
         publicToken: true,
         stripeSecretKey: true,
         stripeChargesEnabled: true,
+        allowPayLater: true,
+        paymentProvider: true,
+        vivaClientId: true,
+        vivaClientSecret: true,
+        vivaSourceCode: true,
+        vivaSandbox: true,
       },
     });
     if (!org) {
@@ -123,7 +132,11 @@ export async function POST(req: Request) {
       );
     }
 
-    const takePayment = orgCanAcceptPayments(org);
+    const useViva =
+      org.paymentProvider === "VIVA" && orgCanAcceptViva(org);
+    const canPayOnline = useViva || orgCanAcceptPayments(org);
+    const wantsPayLater = Boolean(body.payLater) && org.allowPayLater !== false;
+    const takePayment = canPayOnline && !wantsPayLater;
     const created = await createOnlineBookingDraft({
       org,
       categoryId: body.categoryId,
@@ -211,6 +224,49 @@ export async function POST(req: Request) {
           redirectTo: externalBase ? `${successPath}` : localSuccess,
         })
       );
+    }
+
+    // Viva Wallet Smart Checkout
+    if (useViva) {
+      try {
+        const vivaOrder = await createVivaSmartCheckoutOrder({
+          org,
+          amountEur: priced.totalAmount,
+          customerEmail: body.email.trim(),
+          customerName: `${body.firstName.trim()} ${body.lastName.trim()}`,
+          customerPhone: body.phone?.trim() || null,
+          description: `${category.name} · ${priced.days} ημέρες (${booking.code || booking.id})`,
+          merchantTrns: booking.id,
+        });
+        await prisma.booking.update({
+          where: { id: booking.id },
+          data: {
+            vivaOrderCode: vivaOrder.orderCode,
+            paymentMethod: "VIVA",
+          },
+        });
+        return withPublicCors(
+          req,
+          NextResponse.json({
+            ok: true,
+            paid: false,
+            provider: "VIVA",
+            checkoutUrl: vivaOrder.checkoutUrl,
+            bookingId: booking.id,
+            code: booking.code,
+            totalAmount: priced.totalAmount,
+          })
+        );
+      } catch (e) {
+        console.error("viva checkout error", e);
+        return withPublicCors(
+          req,
+          NextResponse.json(
+            { error: "Αποτυχία δημιουργίας Viva Wallet πληρωμής" },
+            { status: 502 }
+          )
+        );
+      }
     }
 
     // Demo Stripe keys → simulated checkout until real keys are configured

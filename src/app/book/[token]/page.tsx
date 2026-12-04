@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { PublicBookForm } from "@/components/public-book-form";
 import { PublicDealBanner } from "@/components/public-deal-banner";
 import { orgCanAcceptPayments } from "@/lib/stripe";
+import { orgCanAcceptViva } from "@/lib/viva";
 import { brandingCssVars } from "@/lib/branding";
 import { toPublicDeals } from "@/lib/deals";
 import { sortByCategoryName } from "@/lib/utils";
@@ -33,7 +34,9 @@ export default async function PublicBookPage({
   const categories = sortByCategoryName(org.categories);
   const publicDeals = toPublicDeals(org.deals, categories);
 
-  const paymentsEnabled = orgCanAcceptPayments(org);
+  const paymentsEnabled =
+    (org.paymentProvider === "VIVA" && orgCanAcceptViva(org)) ||
+    orgCanAcceptPayments(org);
   const primary = org.brandPrimary || "#1b6ca8";
   const vars = brandingCssVars(org);
   const hero = org.brandHeroText || "Κλείσε όχημα";
@@ -106,6 +109,7 @@ export default async function PublicBookPage({
                   branches={org.branches}
                   extras={org.extras}
                   paymentsEnabled={paymentsEnabled}
+                  allowPayLater={org.allowPayLater}
                   brandPrimary={primary}
                 />
               </Suspense>

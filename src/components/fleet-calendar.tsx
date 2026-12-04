@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { cn, vehicleTypeLabel } from "@/lib/utils";
+import { MonthlyBookingCalendar } from "@/components/monthly-booking-calendar";
 
 type Vehicle = {
   id: string;
@@ -97,6 +98,7 @@ export function FleetCalendar({
   vehicles: Vehicle[];
   bookings: Booking[];
 }) {
+  const [view, setView] = useState<"month" | "timeline">("month");
   const [offset, setOffset] = useState(0);
   const [typeFilter, setTypeFilter] = useState<string>("ALL");
   const daysCount = 14;
@@ -136,52 +138,94 @@ export function FleetCalendar({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex gap-2">
+        <div className="inline-flex rounded-lg border border-border bg-surface p-0.5 text-xs font-medium">
           <button
             type="button"
-            className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm hover:bg-slate-50"
-            onClick={() => setOffset((o) => o - 7)}
-          >
-            ← 7 ημέρες
-          </button>
-          <button
-            type="button"
-            className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm hover:bg-slate-50"
-            onClick={() => setOffset(0)}
-          >
-            Σήμερα
-          </button>
-          <button
-            type="button"
-            className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm hover:bg-slate-50"
-            onClick={() => setOffset((o) => o + 7)}
-          >
-            7 ημέρες →
-          </button>
-        </div>
-        <p className="text-xs text-muted">
-          {days[0].toLocaleDateString("el-GR")} –{" "}
-          {days[days.length - 1].toLocaleDateString("el-GR")}
-        </p>
-      </div>
-
-      <div className="flex flex-wrap gap-1.5">
-        {catalogTabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setTypeFilter(t.id)}
+            onClick={() => setView("month")}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-xs font-medium transition",
-              typeFilter === t.id
-                ? "bg-ink text-white"
-                : "border border-border bg-surface text-muted hover:bg-slate-50"
+              "rounded-md px-3 py-1.5 transition",
+              view === "month"
+                ? "bg-accent text-white"
+                : "text-muted hover:text-foreground"
             )}
           >
-            {t.label}
+            Μηνιαία προβολή
           </button>
-        ))}
+          <button
+            type="button"
+            onClick={() => setView("timeline")}
+            className={cn(
+              "rounded-md px-3 py-1.5 transition",
+              view === "timeline"
+                ? "bg-accent text-white"
+                : "text-muted hover:text-foreground"
+            )}
+          >
+            Χρονοδιάγραμμα στόλου
+          </button>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {catalogTabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTypeFilter(t.id)}
+              className={cn(
+                "rounded-lg px-3 py-1.5 text-xs font-medium transition",
+                typeFilter === t.id
+                  ? "bg-ink text-white"
+                  : "border border-border bg-surface text-muted hover:bg-slate-50"
+              )}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
       </div>
+
+      {view === "month" ? (
+        <MonthlyBookingCalendar
+          vehicles={filtered}
+          bookings={
+            typeFilter === "ALL"
+              ? bookings
+              : bookings.filter((b) =>
+                  filtered.some((v) => v.id === b.vehicleId)
+                )
+          }
+        />
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex gap-2">
+              <button
+                type="button"
+                className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm hover:bg-slate-50"
+                onClick={() => setOffset((o) => o - 7)}
+              >
+                ← 7 ημέρες
+              </button>
+              <button
+                type="button"
+                className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm hover:bg-slate-50"
+                onClick={() => setOffset(0)}
+              >
+                Σήμερα
+              </button>
+              <button
+                type="button"
+                className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm hover:bg-slate-50"
+                onClick={() => setOffset((o) => o + 7)}
+              >
+                7 ημέρες →
+              </button>
+            </div>
+            <p className="text-xs text-muted">
+              {days[0].toLocaleDateString("el-GR")} –{" "}
+              {days[days.length - 1].toLocaleDateString("el-GR")}
+            </p>
+          </div>
 
       <div className="overflow-x-auto rounded-2xl border border-border bg-surface">
         <table className="w-full min-w-[900px] border-collapse text-left text-xs">
@@ -317,6 +361,8 @@ export function FleetCalendar({
           Σαβ/Κυρ
         </span>
       </div>
+        </>
+      )}
     </div>
   );
 }

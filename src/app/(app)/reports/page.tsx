@@ -129,6 +129,76 @@ export default async function ReportsPage({
           )}
         </Card>
       </div>
+      <div className="mt-6">
+        <Card>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-lg">
+                Κέρδος ανά όχημα (Έσοδα − Έξοδα Συντήρησης)
+              </h2>
+              <p className="text-xs text-muted">
+                Καθαρό αποτέλεσμα στόλου περιόδου:{" "}
+                <strong
+                  className={
+                    kpis.netProfit >= 0 ? "text-emerald-700" : "text-danger"
+                  }
+                >
+                  {formatCurrency(kpis.netProfit)}
+                </strong>
+              </p>
+            </div>
+          </div>
+          {report.vehicleProfitability.length === 0 ? (
+            <p className="mt-3 text-sm text-muted">Χωρίς δεδομένα.</p>
+          ) : (
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-border text-xs uppercase text-muted">
+                  <tr>
+                    <th className="py-2 pr-3 font-medium">Όχημα</th>
+                    <th className="py-2 pr-3 font-medium">Κρατήσεις / Ημ.</th>
+                    <th className="py-2 pr-3 text-right font-medium">Έσοδα</th>
+                    <th className="py-2 pr-3 text-right font-medium">
+                      Συντήρηση
+                    </th>
+                    <th className="py-2 text-right font-medium">
+                      Καθαρό Κέρδος
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {report.vehicleProfitability.map((v) => (
+                    <tr key={v.plate}>
+                      <td className="py-2.5 pr-3">
+                        <p className="font-medium">{v.plate}</p>
+                        <p className="text-xs text-muted">{v.label}</p>
+                      </td>
+                      <td className="py-2.5 pr-3 text-muted">
+                        {v.count} κρατ. · {v.days}η
+                      </td>
+                      <td className="py-2.5 pr-3 text-right font-medium">
+                        {formatCurrency(v.revenue)}
+                      </td>
+                      <td className="py-2.5 pr-3 text-right text-muted">
+                        {v.maintenanceCost > 0
+                          ? `-${formatCurrency(v.maintenanceCost)}`
+                          : "—"}
+                      </td>
+                      <td
+                        className={`py-2.5 text-right font-semibold ${
+                          v.netProfit >= 0 ? "text-emerald-700" : "text-danger"
+                        }`}
+                      >
+                        {formatCurrency(v.netProfit)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      </div>
     </div>
   );
 }

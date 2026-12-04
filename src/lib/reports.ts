@@ -13,7 +13,7 @@ export async function buildOrgReports(
   const rangeMs = Math.max(1, to.getTime() - from.getTime());
   const rangeDays = rangeMs / (1000 * 60 * 60 * 24);
 
-  const [bookings, vehicles, invoices, maintenanceCost] = await Promise.all([
+  const [bookings, vehicles, invoices, maintenanceLogs] = await Promise.all([
     prisma.booking.findMany({
       where: {
         organizationId,
@@ -54,15 +54,17 @@ export async function buildOrgReports(
       },
       select: { amount: true, vat: true },
     }),
-    prisma.maintenanceLog.aggregate({
+    prisma.maintenanceLog.findMany({
       where: {
         organizationId,
         performedAt: { gte: from, lt: to },
       },
-      _sum: { cost: true },
-      _count: true,
+      select: { vehicleId: true, cost: true },
     }),
   ]);
+
+  const totalMaintenanceCost = maintenanceLogs.reduce((s, m) => s + m.cost, 0);
+  const maintenanceCount = maintenanceLogs.length;
 
   const startedInRange = bookings.filter(
     (b) => b.pickupAt >= from && b.pickupAt < to
@@ -96,6 +98,7 @@ export async function buildOrgReports(
       label: string;
       days: number;
       revenue: number;
+      maintenanceCost: number;
       count: number;
     }
   > = {};
@@ -106,6 +109,7 @@ export async function buildOrgReports(
       label: `${v.make} ${v.model}`,
       days: 0,
       revenue: 0,
+      maintenanceCost: 0,
       count: 0,
     };
   }
@@ -125,6 +129,7 @@ export async function buildOrgReports(
           : "—",
         days: 0,
         revenue: 0,
+        maintenanceCost: 0,
         count: 0,
       };
     }
@@ -137,16 +142,33 @@ export async function buildOrgReports(
     perVehicle[b.vehicleId].count += 1;
   }
 
+  for (const m of maintenanceLogs) {
+    if (!m.vehicleId || !perVehicle[m.vehicleId]) continue;
+    perVehicle[m.vehicleId].maintenanceCost += m.cost;
+  }
+
   const capacityDays = Math.max(1, vehicles.length * rangeDays);
   const utilizationPct = Math.min(
     100,
     Math.round((rentedVehicleDays / capacityDays) * 1000) / 10
   );
 
-  const topVehicles = Object.values(perVehicle)
-    .filter((v) => v.count > 0 || v.days > 0)
-    .sort((a, b) => b.revenue - a.revenue)
-    .slice(0, 8);
+  const vehicleProfitability = Object.values(perVehicle)
+    .filter((v) => v.count > 0 || v.days > 0 || v.maintenanceCost > 0)
+    .map((v) => {
+      const revenue = Math.round(v.revenue * 100) / 100;
+      const maintenance = Math.round(v.maintenanceCost * 100) / 100;
+      return {
+        ...v,
+        days: Math.round(v.days * 10) / 10,
+        revenue,
+        maintenanceCost: maintenance,
+        netProfit: Math.round((revenue - maintenance) * 100) / 100,
+      };
+    })
+    .sort((a, b) => b.netProfit - a.netProfit);
+
+  const topVehicles = vehicleProfitability.slice(0, 8);
 
   return {
     range: { from, to, days: Math.round(rangeDays * 10) / 10 },
@@ -157,9 +179,9 @@ export async function buildOrgReports(
       invoiceGross: Math.round(invoiceGross * 100) / 100,
       utilizationPct,
       fleetSize: vehicles.length,
-      maintenanceCost:
-        Math.round((maintenanceCost._sum.cost || 0) * 100) / 100,
-      maintenanceCount: maintenanceCost._count,
+      maintenanceCost: Math.round(totalMaintenanceCost * 100) / 100,
+      maintenanceCount,
+      netProfit: Math.round((revenueBookings - totalMaintenanceCost) * 100) / 100,
       avgBookingValue:
         startedInRange.length > 0
           ? Math.round((revenueBookings / startedInRange.length) * 100) / 100
@@ -172,11 +194,8 @@ export async function buildOrgReports(
         revenue: Math.round(v.revenue * 100) / 100,
       }))
       .sort((a, b) => b.revenue - a.revenue),
-    topVehicles: topVehicles.map((v) => ({
-      ...v,
-      days: Math.round(v.days * 10) / 10,
-      revenue: Math.round(v.revenue * 100) / 100,
-    })),
+    topVehicles,
+    vehicleProfitability,
   };
 }
 
