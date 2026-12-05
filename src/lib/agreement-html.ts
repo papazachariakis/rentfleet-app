@@ -9,7 +9,7 @@ function esc(s: string) {
     .replace(/"/g, "&quot;");
 }
 
-const CAR_DIAGRAM_SVG = `<svg viewBox="0 0 180 78" width="100%" height="58" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto">
+const CAR_DIAGRAM_SVG = `<svg viewBox="0 0 180 78" width="100%" height="84" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto">
   <rect x="20" y="14" width="140" height="50" rx="18" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
   <path d="M52 16 L64 22 L116 22 L130 16" fill="none" stroke="#1e293b" stroke-width="1.2"/>
   <path d="M52 62 L64 56 L116 56 L130 62" fill="none" stroke="#1e293b" stroke-width="1.2"/>
@@ -23,7 +23,7 @@ const CAR_DIAGRAM_SVG = `<svg viewBox="0 0 180 78" width="100%" height="58" xmln
   <path d="M154 28 Q150 39 154 50" fill="none" stroke="#64748b" stroke-width="1.2"/>
 </svg>`;
 
-const FUEL_GAUGE_SVG = `<svg viewBox="0 0 120 44" width="100%" height="36" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto">
+const FUEL_GAUGE_SVG = `<svg viewBox="0 0 120 44" width="100%" height="50" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto">
   <path d="M16 36 A44 44 0 0 1 104 36" fill="none" stroke="#1e293b" stroke-width="2"/>
   <line x1="16" y1="36" x2="22" y2="36" stroke="#1e293b" stroke-width="1.5"/>
   <line x1="29" y1="15" x2="34" y2="19" stroke="#1e293b" stroke-width="1.5"/>
@@ -68,44 +68,44 @@ export function buildAgreementHtml(data: BookingDocPayload) {
 <div class="ra-sheet">
   <style>
     @page { size: A4 portrait; margin: 8mm; }
-    .ra-sheet { font-family: Arial, Helvetica, sans-serif; color: #0f172a; font-size: 9.5px; line-height: 1.25; width: 194mm; margin: 0 auto; }
-    .ra-page { min-height: 276mm; display: flex; flex-direction: column; }
+    .ra-sheet { font-family: Arial, Helvetica, sans-serif; color: #0f172a; font-size: 10.8px; line-height: 1.32; width: 194mm; margin: 0 auto; }
+    .ra-page { height: 277mm; display: flex; flex-direction: column; }
     .ra-page-2 { page-break-before: always; break-before: page; margin-top: 16px; padding-top: 10px; border-top: 1px dashed #94a3b8; }
-    .ra-terms-grid { display: flex; gap: 10px; flex: 1; }
-    .ra-terms-col { flex: 1; font-size: 8.2px; line-height: 1.38; text-align: justify; }
-    .ra-terms-col h3 { font-size: 10px; font-weight: 800; margin: 0 0 6px; padding-bottom: 3px; border-bottom: 1.5px solid #334155; text-transform: uppercase; }
-    .ra-terms-col p { margin: 0 0 5px; }
+    .ra-terms-grid { display: flex; gap: 14px; flex: 1; margin-top: 6px; }
+    .ra-terms-col { flex: 1; font-size: 10.2px; line-height: 1.5; text-align: justify; }
+    .ra-terms-col h3 { font-size: 11px; font-weight: 800; margin: 0 0 8px; padding-bottom: 4px; border-bottom: 1.5px solid #334155; text-transform: uppercase; }
+    .ra-terms-col p { margin: 0 0 7px; }
     @media print { .ra-page-2 { margin-top: 0; padding-top: 0; border-top: 0; } }
     .ra-sheet * { box-sizing: border-box; }
     .ra-no-print { margin: 8px 0 12px; }
-    .ra-hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+    .ra-hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
     .ra-hdr-col { flex: 1; }
-    .ra-hdr-title { font-size: 11px; font-weight: 700; text-transform: uppercase; }
-    .ra-hdr-sub { font-size: 8.5px; color: #334155; line-height: 1.3; }
-    .ra-ra-num { font-size: 14px; font-weight: 800; color: #dc2626; letter-spacing: 0.5px; margin-top: 3px; }
-    .ra-banner { background: #cbd5e1; border: 1.2px solid #334155; text-align: center; font-weight: 800; font-size: 12px; letter-spacing: 0.6px; padding: 4px 6px; margin-bottom: 5px; }
-    .ra-grid { display: flex; gap: 6px; align-items: stretch; }
-    .ra-col { flex: 1; display: flex; flex-direction: column; gap: 4px; }
-    .ra-box { border: 1px solid #334155; }
-    .ra-row { display: flex; border-bottom: 1px solid #64748b; }
+    .ra-hdr-title { font-size: 12.5px; font-weight: 700; text-transform: uppercase; }
+    .ra-hdr-sub { font-size: 9.5px; color: #334155; line-height: 1.35; }
+    .ra-ra-num { font-size: 16px; font-weight: 800; color: #dc2626; letter-spacing: 0.5px; margin-top: 4px; }
+    .ra-banner { background: #cbd5e1; border: 1.2px solid #334155; text-align: center; font-weight: 800; font-size: 13px; letter-spacing: 0.6px; padding: 6px 8px; margin-bottom: 7px; }
+    .ra-grid { display: flex; gap: 7px; align-items: stretch; flex: 1; }
+    .ra-col { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .ra-box { border: 1px solid #334155; display: flex; flex-direction: column; }
+    .ra-row { display: flex; border-bottom: 1px solid #64748b; flex: 1; }
     .ra-row:last-child { border-bottom: 0; }
-    .ra-cell { flex: 1; padding: 3px 5px; border-right: 1px solid #64748b; min-height: 24px; background: #fefce8; }
+    .ra-cell { flex: 1; padding: 5px 6px; border-right: 1px solid #64748b; min-height: 34px; background: #fefce8; display: flex; flex-direction: column; justify-content: center; }
     .ra-cell.w { background: #ffffff; }
     .ra-cell:last-child { border-right: 0; }
-    .ra-lbl { display: block; font-size: 7.2px; color: #334155; font-weight: 700; margin-bottom: 1px; }
-    .ra-val { display: block; font-size: 9.5px; font-weight: 600; color: #0f172a; min-height: 11px; }
-    .ra-sec-hdr { background: #cbd5e1; border-bottom: 1px solid #334155; text-align: center; font-weight: 800; font-size: 8.5px; padding: 2px 4px; letter-spacing: 0.4px; }
-    .ra-diagrams { display: flex; gap: 4px; }
-    .ra-diag-box { flex: 1; border: 1px solid #334155; padding: 3px; background: #fefce8; text-align: center; }
-    .ra-diag-title { font-size: 8px; font-weight: 700; margin-bottom: 2px; }
-    .ra-terms { font-size: 7.2px; line-height: 1.28; text-align: justify; border: 1px solid #334155; padding: 4px 6px; background: #ffffff; }
-    .ra-terms p { margin: 0 0 3px; }
+    .ra-lbl { display: block; font-size: 8px; color: #334155; font-weight: 700; margin-bottom: 2px; }
+    .ra-val { display: block; font-size: 10.8px; font-weight: 600; color: #0f172a; min-height: 13px; }
+    .ra-sec-hdr { background: #cbd5e1; border-bottom: 1px solid #334155; text-align: center; font-weight: 800; font-size: 9.5px; padding: 4px 6px; letter-spacing: 0.4px; }
+    .ra-diagrams { display: flex; gap: 6px; }
+    .ra-diag-box { flex: 1; border: 1px solid #334155; padding: 5px; background: #fefce8; text-align: center; }
+    .ra-diag-title { font-size: 8.8px; font-weight: 700; margin-bottom: 4px; }
+    .ra-terms { font-size: 8.4px; line-height: 1.38; text-align: justify; border: 1px solid #334155; padding: 7px 8px; background: #ffffff; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .ra-terms p { margin: 0 0 5px; }
     .ra-terms p:last-child { margin-bottom: 0; }
-    .ra-chk { display: inline-block; width: 9px; height: 9px; border: 1px solid #0f172a; text-align: center; line-height: 8px; font-size: 8px; font-weight: 700; margin-right: 3px; vertical-align: middle; background: #fff; }
-    .ra-signs { display: flex; gap: 8px; margin-top: 4px; }
-    .ra-sign-box { flex: 1; border: 1px solid #334155; padding: 4px 6px; min-height: 44px; background: #fefce8; }
-    .ra-footer { text-align: right; font-size: 7.5px; font-weight: 700; color: #334155; margin-top: 4px; }
-    .ra-total-val { font-size: 11px; font-weight: 800; color: #0f172a; }
+    .ra-chk { display: inline-block; width: 11px; height: 11px; border: 1px solid #0f172a; text-align: center; line-height: 10px; font-size: 9px; font-weight: 700; margin-right: 3px; vertical-align: middle; background: #fff; }
+    .ra-signs { display: flex; gap: 8px; margin-top: 2px; }
+    .ra-sign-box { flex: 1; border: 1px solid #334155; padding: 6px 8px; min-height: 64px; background: #fefce8; display: flex; flex-direction: column; justify-content: space-between; }
+    .ra-footer { text-align: right; font-size: 8.5px; font-weight: 700; color: #334155; margin-top: 5px; }
+    .ra-total-val { font-size: 13px; font-weight: 800; color: #0f172a; }
     @media print {
       .ra-no-print { display: none !important; }
       .ra-sheet { max-width: 100%; }
