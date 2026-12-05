@@ -69,6 +69,13 @@ export function buildAgreementHtml(data: BookingDocPayload) {
   <style>
     @page { size: A4 portrait; margin: 8mm; }
     .ra-sheet { font-family: Arial, Helvetica, sans-serif; color: #0f172a; font-size: 9.5px; line-height: 1.25; width: 194mm; margin: 0 auto; }
+    .ra-page { min-height: 276mm; display: flex; flex-direction: column; }
+    .ra-page-2 { page-break-before: always; break-before: page; margin-top: 16px; padding-top: 10px; border-top: 1px dashed #94a3b8; }
+    .ra-terms-grid { display: flex; gap: 10px; flex: 1; }
+    .ra-terms-col { flex: 1; font-size: 8.2px; line-height: 1.38; text-align: justify; }
+    .ra-terms-col h3 { font-size: 10px; font-weight: 800; margin: 0 0 6px; padding-bottom: 3px; border-bottom: 1.5px solid #334155; text-transform: uppercase; }
+    .ra-terms-col p { margin: 0 0 5px; }
+    @media print { .ra-page-2 { margin-top: 0; padding-top: 0; border-top: 0; } }
     .ra-sheet * { box-sizing: border-box; }
     .ra-no-print { margin: 8px 0 12px; }
     .ra-hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
@@ -111,6 +118,7 @@ export function buildAgreementHtml(data: BookingDocPayload) {
     </button>
   </div>
 
+  <div class="ra-page">
   <!-- HEADER -->
   <div class="ra-hdr">
     <div class="ra-hdr-col">
@@ -421,6 +429,51 @@ export function buildAgreementHtml(data: BookingDocPayload) {
   </div>
 
   <div class="ra-footer">1. ΛΕΥΚΟ: ΠΕΛΑΤΗΣ · 2. ΡΟΖ: ΛΟΓΙΣΤΗΡΙΟ · 3. ΚΙΤΡΙΝΟ: ΣΤΕΛΕΧΟΣ</div>
+  </div>
+
+  <!-- PAGE 2: FULL TERMS & CONDITIONS (GR & EN) -->
+  <div class="ra-page ra-page-2">
+    <div class="ra-banner">ΟΡΟΙ ΜΙΣΘΩΣΗΣ — TERMS &amp; CONDITIONS OF RENTAL</div>
+    <div class="ra-terms-grid">
+      <div class="ra-terms-col">
+        <h3>ΟΡΟΙ ΜΙΣΘΩΣΗΣ ΟΧΗΜΑΤΟΣ (ΧΩΡΙΣ ΟΔΗΓΟ)</h3>
+        <p><strong>1. Παράδοση &amp; Παραλαβή:</strong> Ο μισθωτής παρέλαβε το όχημα σε άριστη κατάσταση, πλήρως λειτουργικό και κατάλληλο για τη χρήση που προορίζεται, όπως καταγράφεται στο διάγραμμα ελέγχου της 1ης σελίδας. Υποχρεούται να το επιστρέψει στην ίδια κατάσταση, στον συμφωνημένο τόπο και χρόνο, μαζί με όλα τα έγγραφα, κλειδιά και εξαρτήματα.</p>
+        <p><strong>2. Οδηγοί &amp; Άδεια Οδήγησης:</strong> Το όχημα επιτρέπεται να οδηγείται αποκλειστικά από τον μισθωτή και τους δηλωμένους επιπλέον οδηγούς που αναγράφονται στο παρόν συμβόλαιο, οι οποίοι διαθέτουν έγκυρη άδεια οδήγησης για την αντίστοιχη κατηγορία οχήματος.</p>
+        <p><strong>3. Πολιτική Καυσίμου:</strong> Ισχύει πολιτική <strong>«Ίδιο με ίδιο / Γεμάτο με γεμάτο»</strong>. Ο μισθωτής οφείλει να επιστρέψει το όχημα με την ίδια ποσότητα καυσίμου που το παρέλαβε. Σε περίπτωση διαφοράς χρεώνεται το κόστος του καυσίμου που λείπει.</p>
+        <p><strong>4. Όροι Χρήσης — Απαγορεύσεις:</strong> Απαγορεύεται ρητά: (α) η υπεκμίσθωση ή παραχώρηση σε τρίτους, (β) η μεταφορά επιβατών ή εμπορευμάτων έναντι αμοιβής, (γ) η οδήγηση υπό την επήρεια αλκοόλ, ναρκωτικών ή φαρμάκων, (δ) η συμμετοχή σε αγώνες ή η οδήγηση εκτός ασφαλτοστρωμένων δρόμων (χωματόδρομοι/παραλίες), (ε) η ρυμούλκηση άλλων οχημάτων και (στ) η μεταφορά του οχήματος εκτός συνόρων ή με πλοίο χωρίς προηγούμενη έγγραφη έγκριση της εκμισθώτριας.</p>
+        <p><strong>5. Ασφαλιστικές Καλύψεις &amp; Εξαιρέσεις:</strong> Το όχημα καλύπτεται από υποχρεωτική αστική ευθύνη προς τρίτους και τις επιπλέον καλύψεις (CDW / FDW / PAI / TP) που έχουν επιλεγεί και υπογραφεί στην 1η σελίδα. <strong>Καμία ασφάλεια δεν καλύπτει:</strong> ζημιές στα ελαστικά, ζάντες, κρύσταλλα/καθρέπτες (εκτός ειδικής κάλυψης), στο εσωτερικό της καμπίνας, στο κάτω μέρος του αυτοκινήτου, απώλεια κλειδιών, λάθος καύσιμο, καθώς και ζημιές από παράβαση του Κ.Ο.Κ. ή αμέλεια του οδηγού.</p>
+        <p><strong>6. Ατύχημα ή Βλάβη:</strong> Σε περίπτωση ατυχήματος, κλοπής ή βλάβης, ο μισθωτής υποχρεούται να ειδοποιήσει άμεσα την εκμισθώτρια εταιρεία και την Τροχαία, να μην εγκαταλείψει τον τόπο του συμβάντος και να συμπληρώσει δήλωση ατυχήματος. Απαγορεύεται οποιαδήποτε επισκευή χωρίς έγκριση.</p>
+        <p><strong>7. Παραβάσεις Κ.Ο.Κ. &amp; Πρόστιμα:</strong> Όλες οι τροχαίες παραβάσεις, πρόστιμα στάθμευσης, διόδια και διοικητικές κυρώσεις κατά τη διάρκεια της μίσθωσης βαρύνουν αποκλειστικά τον μισθωτή, ακόμα και αν κοινοποιηθούν μεταγενέστερα.</p>
+        <p><strong>8. Πληρωμές, Εγγύηση &amp; Χιλιόμετρα:</strong> Ο μισθωτής εξοφλεί το συμφωνημένο μίσθωμα, τυχόν έξτρα παροχές (παιδικά καθίσματα/boosters, παράδοση/παραλαβή αεροδρομίου), επιπλέον χιλιόμετρα πέραν του συμφωνημένου ορίου και τυχόν ζημιές. Η εγγύηση επιστρέφεται μετά τον έλεγχο επιστροφής, εφόσον δεν υπάρχουν εκκρεμότητες.</p>
+        <p><strong>9. Παράταση Μίσθωσης:</strong> Για οποιαδήποτε παράταση απαιτείται έγκαιρη ενημέρωση και έγκριση της εκμισθώτριας τουλάχιστον 24 ώρες πριν τη λήξη. Καθυστέρηση άνω της 1 ώρας δύναται να χρεωθεί ως επιπλέον ημέρα.</p>
+        <p><strong>10. Εφαρμοστέο Δίκαιο &amp; Προσωπικά Δεδομένα:</strong> Για κάθε διαφορά αρμόδια είναι τα Δικαστήρια της έδρας της εκμισθώτριας. Τα προσωπικά δεδομένα τηρούνται σύμφωνα με τον GDPR και τη φορολογική νομοθεσία (Ψηφιακό Πελατολόγιο ΑΑΔΕ / myDATA).</p>
+      </div>
+
+      <div class="ra-terms-col">
+        <h3>TERMS &amp; CONDITIONS OF CAR RENTAL (SELF-DRIVE)</h3>
+        <p><strong>1. Delivery &amp; Return:</strong> The renter received the vehicle in excellent working condition, suitable for its intended use, as recorded in the inspection diagram on Page 1. The renter agrees to return the vehicle in the same condition at the agreed location and time, along with all documents, keys and accessories.</p>
+        <p><strong>2. Drivers &amp; Driving License:</strong> The vehicle may only be driven by the renter and any additional drivers named in this agreement who hold a valid driving license for the corresponding vehicle category.</p>
+        <p><strong>3. Fuel Policy:</strong> The fuel policy is <strong>“Same to Same / Full to Full”</strong>. The vehicle must be returned with the same fuel level as at pickup. Any missing fuel will be charged to the renter.</p>
+        <p><strong>4. Use Restrictions:</strong> It is strictly prohibited to: (a) sub-rent or transfer the vehicle to third parties, (b) carry passengers or goods for hire, (c) drive under the influence of alcohol, drugs or medication, (d) participate in races or drive off-road (unpaved roads/beaches), (e) tow other vehicles, or (f) take the vehicle abroad or onto a ferry without prior written consent from the rental company.</p>
+        <p><strong>5. Insurance &amp; Exclusions:</strong> The vehicle is covered by mandatory third-party liability insurance and any optional coverages (CDW / FDW / PAI / TP) accepted on Page 1. <strong>No insurance covers:</strong> damages to tyres, wheels, interior cabin, underside of the vehicle, lost keys, wrong fuel, or damages caused by traffic law violations or driver negligence.</p>
+        <p><strong>6. Accident or Breakdown:</strong> In the event of an accident, theft or breakdown, the renter must immediately notify the rental company and the Police, remain at the scene, and complete an accident report. No repairs may be carried out without prior authorization.</p>
+        <p><strong>7. Traffic Violations &amp; Fines:</strong> All traffic violations, parking tickets, tolls and administrative fines incurred during the rental period are the sole responsibility of the renter, even if notified after return.</p>
+        <p><strong>8. Payments, Deposit &amp; Mileage:</strong> The renter agrees to pay the rental charges, selected extras (child seats/boosters, airport delivery/collection fee), any excess mileage charges beyond the agreed limit, and any uncovered damages. The security deposit is refunded upon inspection if no charges apply.</p>
+        <p><strong>9. Extensions:</strong> Any extension requires prior approval from the rental company at least 24 hours before the scheduled return. Delays exceeding 1 hour may be charged as an extra rental day.</p>
+        <p><strong>10. Jurisdiction &amp; Privacy:</strong> Any dispute shall be subject to the exclusive jurisdiction of the Courts of the rental company&apos;s registered seat in Greece. Personal data is processed in accordance with GDPR and Greek tax regulations (AADE Digital Client Registry / myDATA).</p>
+      </div>
+    </div>
+    <div class="ra-signs" style="margin-top:auto;padding-top:8px">
+      <div class="ra-sign-box">
+        <span class="ra-lbl">Μισθωτήριο / Agreement No: ${esc(data.code || "—")}</span>
+        <span class="ra-val">${esc(data.orgName)}</span>
+      </div>
+      <div class="ra-sign-box">
+        <span class="ra-lbl">Υπογραφή Μισθωτή (Αποδοχή Όρων) / Renter&apos;s Signature</span>
+        <span class="ra-val">&nbsp;</span>
+      </div>
+    </div>
+  </div>
 </div>
 </body>
 </html>`;
