@@ -52,6 +52,11 @@ export function buildAgreementHtml(data: BookingDocPayload) {
   const hasPai = coveragesUpper.includes("PAI");
   const hasTp = coveragesUpper.includes("TP");
   const netSubtotal = Math.max(0, data.totalAmount - data.vatAmount);
+  const paidAmt = data.paidAmount ?? 0;
+  const balanceDue = Math.max(0, Math.round((data.totalAmount - paidAmt) * 100) / 100);
+  const logoHtml = data.orgLogoUrl
+    ? `<img src="${esc(data.orgLogoUrl)}" alt="${esc(data.orgName)}" style="max-height:46px;max-width:155px;object-fit:contain;margin-left:auto;display:block;margin-bottom:3px" />`
+    : "";
 
   return `<!DOCTYPE html>
 <html lang="el">
@@ -62,8 +67,8 @@ export function buildAgreementHtml(data: BookingDocPayload) {
 <body>
 <div class="ra-sheet">
   <style>
-    @page { size: A4; margin: 8mm; }
-    .ra-sheet { font-family: Arial, Helvetica, sans-serif; color: #0f172a; font-size: 9.5px; line-height: 1.25; max-width: 194mm; margin: 0 auto; }
+    @page { size: A4 portrait; margin: 8mm; }
+    .ra-sheet { font-family: Arial, Helvetica, sans-serif; color: #0f172a; font-size: 9.5px; line-height: 1.25; width: 194mm; margin: 0 auto; }
     .ra-sheet * { box-sizing: border-box; }
     .ra-no-print { margin: 8px 0 12px; }
     .ra-hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
@@ -125,11 +130,10 @@ export function buildAgreementHtml(data: BookingDocPayload) {
       <div class="ra-ra-num">No: ${esc(data.code || "—")}</div>
     </div>
     <div class="ra-hdr-col" style="text-align:right">
+      ${logoHtml}
       <div class="ra-hdr-sub">
-        <strong>Ημ/νία έκδοσης / Date:</strong><br/>
-        ${formatDateTime(new Date())}<br/>
-        <strong>Πολιτική καυσίμου:</strong><br/>
-        Ίδιο με ίδιο / Γεμάτο με γεμάτο
+        <strong>Ημ/νία έκδοσης / Date:</strong> ${formatDateTime(new Date())}<br/>
+        <strong>Καύσιμο:</strong> Ίδιο με ίδιο / Γεμάτο με γεμάτο
       </div>
     </div>
   </div>
@@ -404,12 +408,12 @@ export function buildAgreementHtml(data: BookingDocPayload) {
         </div>
         <div class="ra-row">
           <div class="ra-cell w">
-            <span class="ra-lbl">Voucher / Bank — Άλλο</span>
-            <span class="ra-val">&nbsp;</span>
+            <span class="ra-lbl">Paid / Πληρωμένο</span>
+            <span class="ra-val">${paidAmt > 0 ? formatCurrency(paidAmt) : "&nbsp;"}</span>
           </div>
           <div class="ra-cell w" style="text-align:right">
             <span class="ra-lbl">Amount due / ΟΦΕΙΛΗ</span>
-            <span class="ra-val">&nbsp;</span>
+            <span class="ra-val">${formatCurrency(balanceDue)}</span>
           </div>
         </div>
       </div>

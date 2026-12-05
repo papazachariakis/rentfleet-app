@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 
 export type BookingDocPayload = {
   orgName: string;
+  orgLogoUrl?: string | null;
   orgAfm?: string | null;
   orgDoy?: string | null;
   pytLicense?: string | null;
@@ -11,6 +12,7 @@ export type BookingDocPayload = {
   days: number;
   dailyRate: number;
   totalAmount: number;
+  paidAmount?: number;
   depositAmount: number;
   vatAmount: number;
   coverages: string[];
@@ -71,6 +73,7 @@ export async function loadBookingDocPayload(
 
   return {
     orgName: booking.organization.name,
+    orgLogoUrl: booking.organization.brandLogoUrl,
     orgAfm: booking.organization.afm,
     orgDoy: booking.organization.doy,
     pytLicense: booking.organization.pytLicense,
@@ -80,6 +83,7 @@ export async function loadBookingDocPayload(
     days: booking.days,
     dailyRate: booking.dailyRate,
     totalAmount: booking.totalAmount,
+    paidAmount: booking.paidAmount,
     depositAmount: booking.depositAmount,
     vatAmount: booking.vatAmount,
     coverages,
