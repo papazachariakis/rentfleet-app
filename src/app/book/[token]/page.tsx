@@ -10,13 +10,20 @@ import { brandingCssVars } from "@/lib/branding";
 import { toPublicDeals } from "@/lib/deals";
 import { sortByCategoryName } from "@/lib/utils";
 import { Card } from "@/components/ui";
+import { getRequestLocale } from "@/i18n/get-locale";
+import { isRtl } from "@/i18n/locales";
+import { LanguageSwitcher } from "@/components/language-switcher";
 
 export default async function PublicBookPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ token: string }>;
+  searchParams: Promise<{ lang?: string }>;
 }) {
-  const { token } = await params;
+  const [{ token }, sp] = await Promise.all([params, searchParams]);
+  const locale = await getRequestLocale(sp.lang);
+  const rtl = isRtl(locale);
   const org = await prisma.organization.findUnique({
     where: { publicToken: token },
     include: {
@@ -47,6 +54,7 @@ export default async function PublicBookPage({
   return (
     <div
       className="min-h-screen"
+      dir={rtl ? "rtl" : "ltr"}
       style={{
         ...vars,
         background: `linear-gradient(165deg, ${primary}14 0%, #f7f9fc 42%, #eef3f8 100%)`,
@@ -72,13 +80,14 @@ export default async function PublicBookPage({
               )}
             </div>
           </div>
-          {!org.hidePoweredBy ? (
-            <Link href="/" className="text-xs text-muted hover:text-foreground">
-              Powered by RentFleet
-            </Link>
-          ) : (
-            <span />
-          )}
+          <div className="flex items-center gap-3">
+            <LanguageSwitcher locale={locale} compact />
+            {!org.hidePoweredBy ? (
+              <Link href="/" className="text-xs text-muted hover:text-foreground">
+                Powered by RentFleet
+              </Link>
+            ) : null}
+          </div>
         </div>
       </header>
 
@@ -129,6 +138,7 @@ export default async function PublicBookPage({
                   extras={org.extras}
                   paymentsEnabled={paymentsEnabled}
                   allowPayLater={org.allowPayLater}
+                  bookingLocale={locale}
                   brandPrimary={primary}
                 />
               </Suspense>

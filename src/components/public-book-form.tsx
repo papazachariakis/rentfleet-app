@@ -45,6 +45,7 @@ export function PublicBookForm({
   partnerToken,
   partnerName,
   allowPayLater = true,
+  bookingLocale = "el",
 }: {
   token: string;
   orgName: string;
@@ -53,6 +54,7 @@ export function PublicBookForm({
   extras: Extra[];
   paymentsEnabled: boolean;
   allowPayLater?: boolean;
+  bookingLocale?: string;
   brandPrimary?: string;
   /** Ιδιωτικό token συμφωνίας broker/ξενοδοχείου */
   partnerToken?: string;
@@ -211,6 +213,7 @@ export function PublicBookForm({
         licenseFrontImage: licenseImages.frontImageDataUrl || null,
         licenseBackImage: licenseImages.backImageDataUrl || null,
         payLater: paymentsEnabled && allowPayLater ? payLater : false,
+        bookingLocale,
       }),
     });
     const data = await res.json().catch(() => ({}));

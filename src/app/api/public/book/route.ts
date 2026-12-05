@@ -45,6 +45,8 @@ const schema = z.object({
   partnerToken: z.string().optional().nullable(),
   /** Επιλογή «Πληρωμή στην παραλαβή (Pay Later)» */
   payLater: z.boolean().optional(),
+  /** Γλώσσα κράτησης (36 γλώσσες) */
+  bookingLocale: z.string().max(10).optional(),
 });
 
 export async function OPTIONS(req: Request) {
@@ -193,6 +195,12 @@ export async function POST(req: Request) {
     }
 
     const { booking, priced } = created;
+    if (body.bookingLocale) {
+      await prisma.booking.update({
+        where: { id: booking.id },
+        data: { bookingLocale: body.bookingLocale.toLowerCase().slice(0, 5) },
+      });
+    }
     await ensureAgreement(booking.id);
     const externalBase = resolveExternalBase(body.returnBaseUrl);
     const origin = appOrigin(req);
