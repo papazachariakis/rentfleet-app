@@ -467,6 +467,8 @@ model Booking {
   code                 String?   @unique
   /** DESK | ONLINE | PHONE | PARTNER */
   channel              String    @default("DESK")
+  /** Γλώσσα κράτησης (el | en | de | fr | it | ru) — για δίγλωσσο συμβόλαιο */
+  bookingLocale        String    @default("el")
   /** DRAFT | PENDING_PAYMENT | CONFIRMED | CHECKED_OUT | CHECKED_IN | CANCELLED | NO_SHOW */
   status               String    @default("CONFIRMED")
   pickupAt             DateTime

@@ -7,6 +7,7 @@ export type BookingDocPayload = {
   orgDoy?: string | null;
   pytLicense?: string | null;
   code: string | null;
+  bookingLocale?: string | null;
   pickupAt: Date;
   returnAt: Date;
   days: number;
@@ -78,6 +79,7 @@ export async function loadBookingDocPayload(
     orgDoy: booking.organization.doy,
     pytLicense: booking.organization.pytLicense,
     code: booking.code,
+    bookingLocale: booking.bookingLocale,
     pickupAt: booking.pickupAt,
     returnAt: booking.returnAt,
     days: booking.days,

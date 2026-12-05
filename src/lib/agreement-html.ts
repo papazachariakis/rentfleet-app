@@ -1,5 +1,9 @@
 import { formatCurrency, formatDateTime, vehicleTypeLabel } from "@/lib/utils";
 import type { BookingDocPayload } from "@/lib/booking-documents";
+import {
+  AGREEMENT_LANGS,
+  resolveAgreementSecondLang,
+} from "@/lib/agreement-i18n";
 
 function esc(s: string) {
   return s
@@ -57,6 +61,11 @@ export function buildAgreementHtml(data: BookingDocPayload) {
   const logoHtml = data.orgLogoUrl
     ? `<img src="${esc(data.orgLogoUrl)}" alt="${esc(data.orgName)}" style="max-height:46px;max-width:155px;object-fit:contain;margin-left:auto;display:block;margin-bottom:3px" />`
     : "";
+  const secondLangCode = resolveAgreementSecondLang(data.bookingLocale);
+  const lang = AGREEMENT_LANGS[secondLangCode];
+  const secondLangArticlesHtml = lang.articles
+    .map((a) => `<p><strong>${esc(a.title)}</strong> ${esc(a.body)}</p>`)
+    .join("\n        ");
 
   return `<!DOCTYPE html>
 <html lang="el">
@@ -146,7 +155,7 @@ export function buildAgreementHtml(data: BookingDocPayload) {
     </div>
   </div>
 
-  <div class="ra-banner">RENTAL AGREEMENT — ΜΙΣΘΩΤΗΡΙΟ ΣΥΜΒΟΛΑΙΟ</div>
+  <div class="ra-banner">ΜΙΣΘΩΤΗΡΙΟ ΣΥΜΒΟΛΑΙΟ — ${esc(lang.bannerTitle)}</div>
 
   <div class="ra-grid">
     <!-- LEFT COLUMN: RENTER, DRIVER, INSPECTION, FUEL, TERMS -->
@@ -231,7 +240,7 @@ export function buildAgreementHtml(data: BookingDocPayload) {
       <!-- TERMS GR & EN -->
       <div class="ra-terms">
         <p><strong>ΔΙΑΒΑΣΑ ΤΟΥΣ ΟΡΟΥΣ ΠΟΥ ΑΝΑΦΕΡΟΝΤΑΙ ΣΤΟ ΠΑΡΟΝ ΜΙΣΘΩΤΗΡΙΟ ΣΥΜΒΟΛΑΙΟ ΚΑΙ ΣΥΜΦΩΝΩ ΑΠΟΛΥΤΩΣ.</strong> ΣΕ ΠΕΡΙΠΤΩΣΗ ΠΟΥ Η ΠΛΗΡΩΜΗ ΠΡΑΓΜΑΤΟΠΟΙΗΘΕΙ ΜΕ ΠΙΣΤΩΤΙΚΗ/ΧΡΕΩΣΤΙΚΗ ΚΑΡΤΑ, Η ΚΑΤΩΘΙ ΥΠΟΓΡΑΦΗ ΜΟΥ ΙΣΧΥΕΙ ΓΙΑ ΚΑΘΕ ΑΠΑΙΤΗΣΗ ΤΗΣ ΕΚΜΙΣΘΩΤΡΙΑΣ ΠΟΥ ΑΠΟΡΡΕΕΙ ΑΠΟ ΤΟ ΠΑΡΟΝ ΣΥΜΒΟΛΑΙΟ. <strong>ΚΑΜΙΑ ΑΣΦΑΛΕΙΑ ΔΕΝ ΚΑΛΥΠΤΕΙ ΖΗΜΙΕΣ ΣΤΑ ΕΛΑΣΤΙΚΑ, ΣΤΟ ΕΣΩΤΕΡΙΚΟ ΚΑΙ ΣΤΟ ΚΑΤΩ ΜΕΡΟΣ ΤΟΥ ΑΥΤΟΚΙΝΗΤΟΥ.</strong> ΟΛΕΣ ΟΙ ΠΑΡΑΒΑΣΕΙΣ Κ.Ο.Κ. ΠΛΗΡΩΝΟΝΤΑΙ ΑΠΟ ΤΟΝ ΕΝΟΙΚΙΑΣΤΗ. ΠΟΛΙΤΙΚΗ ΚΑΥΣΙΜΟΥ: ΙΔΙΟ ΜΕ ΙΔΙΟ / ΓΕΜΑΤΟ ΜΕ ΓΕΜΑΤΟ.</p>
-        <p><strong>I HAVE READ AND AGREE WITH THE TERMS AND CONDITIONS OF THIS RENTAL AGREEMENT.</strong> IN CASE CHARGES ARE PAID BY CARD, MY SIGNATURE BELOW APPLIES TO ALL OBLIGATIONS ARISING FROM THIS AGREEMENT. <strong>NO INSURANCE COVERS DAMAGES ON TYRES, THE INTERIOR OR THE UNDERSIDE OF THE CAR.</strong> ALL TRAFFIC VIOLATIONS ARE PAID BY THE RENTER. FUEL POLICY: SAME TO SAME / FULL TO FULL.</p>
+        <p><strong>${esc(lang.shortDeclaration)}</strong></p>
         ${data.notes ? `<p><strong>Σημειώσεις / Notes:</strong> ${esc(data.notes)}</p>` : ""}
       </div>
 
@@ -431,9 +440,9 @@ export function buildAgreementHtml(data: BookingDocPayload) {
   <div class="ra-footer">1. ΛΕΥΚΟ: ΠΕΛΑΤΗΣ · 2. ΡΟΖ: ΛΟΓΙΣΤΗΡΙΟ · 3. ΚΙΤΡΙΝΟ: ΣΤΕΛΕΧΟΣ</div>
   </div>
 
-  <!-- PAGE 2: FULL TERMS & CONDITIONS (GR & EN) -->
+  <!-- PAGE 2: FULL TERMS & CONDITIONS (GR + BOOKING LANGUAGE) -->
   <div class="ra-page ra-page-2">
-    <div class="ra-banner">ΟΡΟΙ ΜΙΣΘΩΣΗΣ — TERMS &amp; CONDITIONS OF RENTAL</div>
+    <div class="ra-banner">ΟΡΟΙ ΜΙΣΘΩΣΗΣ — ${esc(lang.termsBanner)}</div>
     <div class="ra-terms-grid">
       <div class="ra-terms-col">
         <h3>ΟΡΟΙ ΜΙΣΘΩΣΗΣ ΟΧΗΜΑΤΟΣ (ΧΩΡΙΣ ΟΔΗΓΟ)</h3>
@@ -450,17 +459,8 @@ export function buildAgreementHtml(data: BookingDocPayload) {
       </div>
 
       <div class="ra-terms-col">
-        <h3>TERMS &amp; CONDITIONS OF CAR RENTAL (SELF-DRIVE)</h3>
-        <p><strong>1. Delivery &amp; Return:</strong> The renter received the vehicle in excellent working condition, suitable for its intended use, as recorded in the inspection diagram on Page 1. The renter agrees to return the vehicle in the same condition at the agreed location and time, along with all documents, keys and accessories.</p>
-        <p><strong>2. Drivers &amp; Driving License:</strong> The vehicle may only be driven by the renter and any additional drivers named in this agreement who hold a valid driving license for the corresponding vehicle category.</p>
-        <p><strong>3. Fuel Policy:</strong> The fuel policy is <strong>“Same to Same / Full to Full”</strong>. The vehicle must be returned with the same fuel level as at pickup. Any missing fuel will be charged to the renter.</p>
-        <p><strong>4. Use Restrictions:</strong> It is strictly prohibited to: (a) sub-rent or transfer the vehicle to third parties, (b) carry passengers or goods for hire, (c) drive under the influence of alcohol, drugs or medication, (d) participate in races or drive off-road (unpaved roads/beaches), (e) tow other vehicles, or (f) take the vehicle abroad or onto a ferry without prior written consent from the rental company.</p>
-        <p><strong>5. Insurance &amp; Exclusions:</strong> The vehicle is covered by mandatory third-party liability insurance and any optional coverages (CDW / FDW / PAI / TP) accepted on Page 1. <strong>No insurance covers:</strong> damages to tyres, wheels, interior cabin, underside of the vehicle, lost keys, wrong fuel, or damages caused by traffic law violations or driver negligence.</p>
-        <p><strong>6. Accident or Breakdown:</strong> In the event of an accident, theft or breakdown, the renter must immediately notify the rental company and the Police, remain at the scene, and complete an accident report. No repairs may be carried out without prior authorization.</p>
-        <p><strong>7. Traffic Violations &amp; Fines:</strong> All traffic violations, parking tickets, tolls and administrative fines incurred during the rental period are the sole responsibility of the renter, even if notified after return.</p>
-        <p><strong>8. Payments, Deposit &amp; Mileage:</strong> The renter agrees to pay the rental charges, selected extras (child seats/boosters, airport delivery/collection fee), any excess mileage charges beyond the agreed limit, and any uncovered damages. The security deposit is refunded upon inspection if no charges apply.</p>
-        <p><strong>9. Extensions:</strong> Any extension requires prior approval from the rental company at least 24 hours before the scheduled return. Delays exceeding 1 hour may be charged as an extra rental day.</p>
-        <p><strong>10. Jurisdiction &amp; Privacy:</strong> Any dispute shall be subject to the exclusive jurisdiction of the Courts of the rental company&apos;s registered seat in Greece. Personal data is processed in accordance with GDPR and Greek tax regulations (AADE Digital Client Registry / myDATA).</p>
+        <h3>${esc(lang.termsHeading)}</h3>
+        ${secondLangArticlesHtml}
       </div>
     </div>
     <div class="ra-signs" style="margin-top:auto;padding-top:8px">
@@ -469,7 +469,7 @@ export function buildAgreementHtml(data: BookingDocPayload) {
         <span class="ra-val">${esc(data.orgName)}</span>
       </div>
       <div class="ra-sign-box">
-        <span class="ra-lbl">Υπογραφή Μισθωτή (Αποδοχή Όρων) / Renter&apos;s Signature</span>
+        <span class="ra-lbl">Υπογραφή Μισθωτή (Αποδοχή Όρων) / ${esc(lang.signatureLabel)}</span>
         <span class="ra-val">&nbsp;</span>
       </div>
     </div>
