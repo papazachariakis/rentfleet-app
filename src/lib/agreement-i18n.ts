@@ -76,7 +76,7 @@ export const AGREEMENT_LANGS: Record<AgreementSecondLang, AgreementLangPack> = {
     termsBanner: "MIETBEDINGUNGEN",
     termsHeading: "ALLGEMEINE MIETBEDINGUNGEN (SELBSTFAHRER)",
     shortDeclaration:
-      "ICH HABE DIE BEDINGUNGEN DIESES MIETVERTRAGS GELESEN UND STIMME IHNEN VOLLSTÄNDIG ZU. KEINE VERSICHERUNG DECKT SCHÄDEN AN REIFEN, INNENRAUM ODER UNTERBODEN DES FAHRZEUGS. ALLE VERKEHRSVERSTÖSSE GEHEN ZU LASTEN DES MIETERS. TANKREGELUNG: GLEICH ZU GLEICH / VOLL ZU VOLL.",
+      "ICH HABE DIE BEDINGUNGEN DIESES MIETVERTRAGS GELESEN UND STIMME IHNEN VOLLSTÄNDIG ZU. FALLS DIE ZAHLUNG PER KREDIT- ODER DEBITKARTE ERFOLGT, GILT MEINE UNTERSCHRIFT FÜR ALLE VERPFLICHTUNGEN AUS DIESEM VERTRAG. KEINE VERSICHERUNG DECKT SCHÄDEN AN REIFEN, INNENRAUM ODER UNTERBODEN DES FAHRZEUGS. ALLE VERKEHRSVERSTÖSSE GEHEN ZU LASTEN DES MIETERS. TANKREGELUNG: GLEICH ZU GLEICH / VOLL ZU VOLL.",
     signatureLabel: "Unterschrift des Mieters (Bedingungen akzeptiert)",
     articles: [
       {
@@ -126,7 +126,7 @@ export const AGREEMENT_LANGS: Record<AgreementSecondLang, AgreementLangPack> = {
     termsBanner: "CONDITIONS GÉNÉRALES DE LOCATION",
     termsHeading: "CONDITIONS GÉNÉRALES DE LOCATION (SANS CHAUFFEUR)",
     shortDeclaration:
-      "J'AI LU ET J'ACCEPTE LES CONDITIONS DU PRÉSENT CONTRAT DE LOCATION. AUCUNE ASSURANCE NE COUVRE LES DOMMAGES AUX PNEUS, À L'INTÉRIEUR ET AU DESSOUS DU VÉHICULE. TOUTES LES INFRACTIONS ROUTIÈRES SONT À LA CHARGE DU LOCATAIRE. CARBURANT : IDENTIQUE / PLEIN À PLEIN.",
+      "J'AI LU ET J'ACCEPTE LES CONDITIONS DU PRÉSENT CONTRAT DE LOCATION. SI LE PAIEMENT EST EFFECTUÉ PAR CARTE BANCAIRE, MA SIGNATURE S'APPLIQUE À TOUTES LES OBLIGATIONS DU PRÉSENT CONTRAT. AUCUNE ASSURANCE NE COUVRE LES DOMMAGES AUX PNEUS, À L'INTÉRIEUR ET AU DESSOUS DU VÉHICULE. TOUTES LES INFRACTIONS ROUTIÈRES SONT À LA CHARGE DU LOCATAIRE. CARBURANT : IDENTIQUE / PLEIN À PLEIN.",
     signatureLabel: "Signature du locataire (Conditions acceptées)",
     articles: [
       {
@@ -176,7 +176,7 @@ export const AGREEMENT_LANGS: Record<AgreementSecondLang, AgreementLangPack> = {
     termsBanner: "TERMINI E CONDIZIONI DI NOLEGGIO",
     termsHeading: "CONDIZIONI GENERALI DI NOLEGGIO (SENZA CONDUCENTE)",
     shortDeclaration:
-      "HO LETTO E ACCETTO I TERMINI E LE CONDIZIONI DEL PRESENTE CONTRATTO DI NOLEGGIO. NESSUNA ASSICURAZIONE COPRE DANNI A PNEUMATICI, INTERNI E SOTTOSCOCCA DEL VEICOLO. TUTTE LE MULTE SONO A CARICO DEL NOLEGGIATORE. CARBURANTE: STESSO LIVELLO / PIENO-PIENO.",
+      "HO LETTO E ACCETTO I TERMINI E LE CONDIZIONI DEL PRESENTE CONTRATTO DI NOLEGGIO. IN CASO DI PAGAMENTO CON CARTA, LA MIA FIRMA VALE PER TUTTI GLI OBBLIGHI DERIVANTI DAL PRESENTE CONTRATTO. NESSUNA ASSICURAZIONE COPRE DANNI A PNEUMATICI, INTERNI E SOTTOSCOCCA DEL VEICOLO. TUTTE LE MULTE SONO A CARICO DEL NOLEGGIATORE. CARBURANTE: STESSO LIVELLO / PIENO-PIENO.",
     signatureLabel: "Firma del noleggiatore (Condizioni accettate)",
     articles: [
       {
@@ -226,7 +226,7 @@ export const AGREEMENT_LANGS: Record<AgreementSecondLang, AgreementLangPack> = {
     termsBanner: "УСЛОВИЯ АРЕНДЫ АВТОМОБИЛЯ",
     termsHeading: "УСЛОВИЯ АРЕНДЫ АВТОМОБИЛЯ (БЕЗ ВОДИТЕЛЯ)",
     shortDeclaration:
-      "Я ПРОЧИТАЛ И ПОЛНОСТЬЮ СОГЛАСЕН С УСЛОВИЯМИ НАСТОЯЩЕГО ДОГОВОРА АРЕНДЫ. НИКАКАЯ СТРАХОВКА НЕ ПОКРЫВАЕТ ПОВРЕЖДЕНИЯ ШИН, САЛОНА И ДНИЩА АВТОМОБИЛЯ. ВСЕ ШТРАФЫ ПДД ОПЛАЧИВАЮТСЯ АРЕНДАТОРОМ. ТОПЛИВНАЯ ПОЛИТИКА: ТАКОЙ ЖЕ УРОВЕНЬ / ПОЛНЫЙ-ПОЛНЫЙ.",
+      "Я ПРОЧИТАЛ И ПОЛНОСТЬЮ СОГЛАСЕН С УСЛОВИЯМИ НАСТОЯЩЕГО ДОГОВОРА АРЕНДЫ. В СЛУЧАЕ ОПЛАТЫ БАНКОВСКОЙ КАРТОЙ МОЯ ПОДПИСЬ РАСПРОСТРАНЯЕТСЯ НА ВСЕ ОБЯЗАТЕЛЬСТВА ПО НАСТОЯЩЕМУ ДОГОВОРУ. НИКАКАЯ СТРАХОВКА НЕ ПОКРЫВАЕТ ПОВРЕЖДЕНИЯ ШИН, САЛОНА И ДНИЩА АВТОМОБИЛЯ. ВСЕ ШТРАФЫ ПДД ОПЛАЧИВАЮТСЯ АРЕНДАТОРОМ. ТОПЛИВНАЯ ПОЛИТИКА: ТАКОЙ ЖЕ УРОВЕНЬ / ПОЛНЫЙ–ПОЛНЫЙ.",
     signatureLabel: "Подпись арендатора (Условия приняты)",
     articles: [
       {
@@ -247,7 +247,7 @@ export const AGREEMENT_LANGS: Record<AgreementSecondLang, AgreementLangPack> = {
       },
       {
         title: "5. Страховка и исключения:",
-        body: "Автомобиль застрахован по ОСАГО и выбранным на стр. 1 опциям (CDW/FDW/PAI/TP). Страховка не покрывает шины, диски, салон, днище, утерю ключей, неверное топливо и грубую халатность.",
+        body: "Автомобиль застрахован по обязательному страхованию гражданской ответственности и выбранным на стр. 1 опциям (CDW/FDW/PAI/TP). Страховка не покрывает шины, диски, салон, днище, утерю ключей, неверное топливо и грубую халатность.",
       },
       {
         title: "6. ДТП или поломка:",
