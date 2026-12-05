@@ -26,7 +26,7 @@ type Category = {
   transmission: string | null;
 };
 
-type Branch = { id: string; name: string };
+type Branch = { id: string; name: string; deliveryFee?: number };
 type Extra = {
   id: string;
   name: string;
@@ -296,6 +296,9 @@ export function PublicBookForm({
                 {branches.map((b) => (
                   <option key={b.id} value={b.id}>
                     {b.name}
+                    {b.deliveryFee && b.deliveryFee > 0
+                      ? ` (+${formatCurrency(b.deliveryFee)} παράδοση/παραλαβή)`
+                      : ""}
                   </option>
                 ))}
               </select>

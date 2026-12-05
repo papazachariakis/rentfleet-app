@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Card, Input, Label } from "@/components/ui";
+import { Badge, Button, Card, Input, Label } from "@/components/ui";
 
 type Branch = {
   id: string;
@@ -12,6 +12,7 @@ type Branch = {
   city: string | null;
   phone: string | null;
   aadeBranchCode: number;
+  deliveryFee?: number;
   active: boolean;
   _count?: { vehicles: number };
 };
@@ -23,6 +24,7 @@ export function BranchesManager({
 }) {
   const router = useRouter();
   const [branches, setBranches] = useState(initialBranches);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState({
     name: "",
     code: "",
@@ -30,27 +32,13 @@ export function BranchesManager({
     city: "",
     phone: "",
     aadeBranchCode: "0",
+    deliveryFee: "0",
   });
   const [msg, setMsg] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function create(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    setMsg("");
-    const res = await fetch("/api/branches", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...form,
-        aadeBranchCode: Number(form.aadeBranchCode) || 0,
-      }),
-    });
-    setLoading(false);
-    if (!res.ok) {
-      setMsg("Αποτυχία");
-      return;
-    }
+  function resetForm() {
+    setEditingId(null);
     setForm({
       name: "",
       code: "",
@@ -58,24 +46,84 @@ export function BranchesManager({
       city: "",
       phone: "",
       aadeBranchCode: "0",
+      deliveryFee: "0",
     });
+  }
+
+  function startEdit(b: Branch) {
+    setEditingId(b.id);
+    setMsg("");
+    setForm({
+      name: b.name,
+      code: b.code || "",
+      address: b.address || "",
+      city: b.city || "",
+      phone: b.phone || "",
+      aadeBranchCode: String(b.aadeBranchCode ?? 0),
+      deliveryFee: String(b.deliveryFee ?? 0),
+    });
+  }
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setMsg("");
+    const payload = {
+      ...form,
+      aadeBranchCode: Number(form.aadeBranchCode) || 0,
+      deliveryFee: Math.max(0, Number(form.deliveryFee) || 0),
+    };
+    const res = await fetch(
+      editingId ? `/api/branches/${editingId}` : "/api/branches",
+      {
+        method: editingId ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }
+    );
+    setLoading(false);
+    if (!res.ok) {
+      setMsg("Αποτυχία αποθήκευσης");
+      return;
+    }
+    resetForm();
     const list = await fetch("/api/branches").then((r) => r.json());
     setBranches(list.branches || []);
     router.refresh();
-    setMsg("Κατάστημα προστέθηκε");
+    setMsg(
+      editingId
+        ? "Το σημείο παραλαβής ενημερώθηκε"
+        : "Το σημείο παραλαβής προστέθηκε"
+    );
   }
 
   return (
     <div className="space-y-6">
       <Card>
-        <h2 className="font-display text-lg">Νέο κατάστημα</h2>
-        <form onSubmit={create} className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-lg">
+            {editingId
+              ? "Επεξεργασία καταστήματος / σημείου παραλαβής"
+              : "Νέο κατάστημα / σημείο παραλαβής"}
+          </h2>
+          {editingId ? (
+            <button
+              type="button"
+              onClick={resetForm}
+              className="text-xs text-accent hover:underline"
+            >
+              Ακύρωση
+            </button>
+          ) : null}
+        </div>
+        <form onSubmit={save} className="mt-4 grid gap-3 sm:grid-cols-2">
           <div>
-            <Label>Όνομα</Label>
+            <Label>Όνομα σημείου παραλαβής</Label>
             <Input
               required
               value={form.name}
               onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+              placeholder="π.χ. Κεντρικό, Αεροδρόμιο, Λιμάνι"
             />
           </div>
           <div>
@@ -83,7 +131,7 @@ export function BranchesManager({
             <Input
               value={form.code}
               onChange={(e) => setForm((f) => ({ ...f, code: e.target.value }))}
-              placeholder="HER"
+              placeholder="π.χ. HQ, HER, AIRPORT"
             />
           </div>
           <div>
@@ -103,10 +151,24 @@ export function BranchesManager({
             />
           </div>
           <div>
-            <Label>Τηλέφωνο</Label>
+            <Label>Τηλέφωνα επικοινωνίας</Label>
             <Input
               value={form.phone}
               onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+              placeholder="π.χ. 2810 123456, 6970 123456"
+            />
+          </div>
+          <div>
+            <Label>Έξτρα χρέωση παράδοσης / παραλαβής (€)</Label>
+            <Input
+              type="number"
+              min={0}
+              step="0.5"
+              value={form.deliveryFee}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, deliveryFee: e.target.value }))
+              }
+              placeholder="0 (π.χ. 25 για Αεροδρόμιο)"
             />
           </div>
           <div>
@@ -120,31 +182,63 @@ export function BranchesManager({
               }
             />
           </div>
-          <div className="sm:col-span-2">
+          <div className="flex items-end gap-3">
             <Button type="submit" disabled={loading}>
-              Προσθήκη
+              {loading
+                ? "Αποθήκευση…"
+                : editingId
+                  ? "Ενημέρωση"
+                  : "Προσθήκη σημείου"}
             </Button>
+            {msg ? <p className="text-sm text-accent">{msg}</p> : null}
           </div>
         </form>
-        {msg ? <p className="mt-2 text-sm text-muted">{msg}</p> : null}
       </Card>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {branches.map((b) => (
-          <Card key={b.id}>
-            <h2 className="font-display text-lg">{b.name}</h2>
-            <p className="mt-1 text-sm text-muted">
-              {[b.address, b.city].filter(Boolean).join(", ") ||
-                "Χωρίς διεύθυνση"}
-            </p>
-            <p className="mt-3 text-xs text-muted">
-              ΑΑΔΕ branch: {b.aadeBranchCode}
-              {b._count ? ` · Οχήματα: ${b._count.vehicles}` : ""}
-              {b.code ? ` · ${b.code}` : ""}
-            </p>
-          </Card>
-        ))}
-      </div>
+      <Card>
+        <h2 className="font-display text-lg">
+          Καταστήματα &amp; Σημεία Παραλαβής ({branches.length})
+        </h2>
+        <ul className="mt-3 divide-y divide-border text-sm">
+          {branches.map((b) => (
+            <li
+              key={b.id}
+              className="flex flex-wrap items-center justify-between gap-2 py-3"
+            >
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-medium text-foreground">{b.name}</p>
+                  {b.code ? <Badge tone="neutral">{b.code}</Badge> : null}
+                  {b.deliveryFee && b.deliveryFee > 0 ? (
+                    <Badge tone="warning">
+                      +{b.deliveryFee.toFixed(2)}€ παράδοση/παραλαβή
+                    </Badge>
+                  ) : (
+                    <Badge tone="success">Δωρεάν παραλαβή</Badge>
+                  )}
+                </div>
+                <p className="mt-0.5 text-xs text-muted">
+                  {[b.address, b.city].filter(Boolean).join(", ") || "—"}
+                  {b.phone ? ` · Τηλ: ${b.phone}` : ""}
+                  {` · ΑΑΔΕ #${b.aadeBranchCode}`}
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-muted">
+                  {b._count?.vehicles ?? 0} οχήματα
+                </span>
+                <button
+                  type="button"
+                  onClick={() => startEdit(b)}
+                  className="rounded-md border border-border px-2.5 py-1 text-xs font-medium hover:bg-slate-50"
+                >
+                  Επεξεργασία
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Card>
     </div>
   );
 }

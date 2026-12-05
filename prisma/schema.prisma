@@ -235,6 +235,8 @@ model Branch {
   lng            Float?
   /** Κωδικός εγκατάστασης ΑΑΔΕ για Ψηφιακό Πελατολόγιο */
   aadeBranchCode Int          @default(0)
+  /** Έξτρα χρέωση παράδοσης/παραλαβής (π.χ. Αεροδρόμιο) */
+  deliveryFee    Float        @default(0)
   active         Boolean      @default(true)
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)

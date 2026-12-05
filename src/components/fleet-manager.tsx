@@ -109,7 +109,7 @@ const empty: FormState = {
   doors: "4",
   transmission: "Manual",
   airConditioning: true,
-  hasGps: true,
+  hasGps: false,
   insuranceExpiry: "",
   kteoExpiry: "",
   mechanicalExpiry: "",

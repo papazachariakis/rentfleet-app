@@ -88,6 +88,25 @@ export default async function PublicBookPage({
         </h1>
         <p className="mt-2 text-muted">{tagline}</p>
 
+        <div className="mt-4 flex flex-wrap gap-2 text-xs text-muted">
+          <span className="rounded-full border border-border bg-white px-3 py-1">
+            ⛽ Πολιτική καυσίμου: <strong>Ίδιο με ίδιο / Γεμάτο με γεμάτο</strong>
+          </span>
+          <span className="rounded-full border border-border bg-white px-3 py-1">
+            👶 Παιδικά καθίσματα και BOOSTERS για την ασφάλεια των παιδιών σας
+          </span>
+          {org.branches
+            .filter((b) => b.phone)
+            .map((b) => (
+              <span
+                key={b.id}
+                className="rounded-full border border-border bg-white px-3 py-1"
+              >
+                📞 {b.name}: <strong>{b.phone}</strong>
+              </span>
+            ))}
+        </div>
+
         <div className="mt-6">
           <PublicDealBanner deals={publicDeals} primary={primary} />
         </div>

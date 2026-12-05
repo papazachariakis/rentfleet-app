@@ -11,6 +11,7 @@ const schema = z.object({
   city: z.string().optional().nullable(),
   phone: z.string().optional().nullable(),
   aadeBranchCode: z.coerce.number().int().min(0).optional(),
+  deliveryFee: z.coerce.number().min(0).optional(),
   active: z.boolean().optional(),
   lat: z.coerce.number().min(-90).max(90).optional().nullable(),
   lng: z.coerce.number().min(-180).max(180).optional().nullable(),
@@ -43,6 +44,9 @@ export async function PATCH(
         ...(body.phone !== undefined ? { phone: body.phone } : {}),
         ...(body.aadeBranchCode !== undefined
           ? { aadeBranchCode: body.aadeBranchCode }
+          : {}),
+        ...(body.deliveryFee !== undefined
+          ? { deliveryFee: body.deliveryFee }
           : {}),
         ...(body.active !== undefined ? { active: body.active } : {}),
         ...(body.lat !== undefined ? { lat: body.lat } : {}),

@@ -11,6 +11,7 @@ const schema = z.object({
   city: z.string().optional().nullable(),
   phone: z.string().optional().nullable(),
   aadeBranchCode: z.coerce.number().int().min(0).default(0),
+  deliveryFee: z.coerce.number().min(0).default(0),
   active: z.boolean().optional(),
 });
 
@@ -39,6 +40,7 @@ export async function POST(req: Request) {
         city: body.city || null,
         phone: body.phone || null,
         aadeBranchCode: body.aadeBranchCode,
+        deliveryFee: body.deliveryFee,
         active: body.active ?? true,
         organizationId: session.organizationId,
       },
