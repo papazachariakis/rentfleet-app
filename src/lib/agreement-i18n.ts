@@ -15,7 +15,8 @@ export type AgreementSecondLang =
   | "sv"
   | "da"
   | "no"
-  | "fi";
+  | "fi"
+  | "he";
 
 const SUPPORTED_LANGS = new Set<AgreementSecondLang>([
   "en",
@@ -35,12 +36,15 @@ const SUPPORTED_LANGS = new Set<AgreementSecondLang>([
   "da",
   "no",
   "fi",
+  "he",
 ]);
 
 export function resolveAgreementSecondLang(
   bookingLocale?: string | null
 ): AgreementSecondLang {
-  const code = (bookingLocale || "el").toLowerCase().slice(0, 2) as AgreementSecondLang;
+  const raw = (bookingLocale || "el").toLowerCase().slice(0, 2);
+  if (raw === "iw") return "he";
+  const code = raw as AgreementSecondLang;
   if (SUPPORTED_LANGS.has(code)) {
     return code;
   }
@@ -49,6 +53,7 @@ export function resolveAgreementSecondLang(
 }
 
 export type AgreementLangPack = {
+  dir?: "rtl" | "ltr";
   bannerTitle: string;
   termsBanner: string;
   termsHeading: string;
@@ -546,6 +551,27 @@ export const AGREEMENT_LANGS: Record<AgreementSecondLang, AgreementLangPack> = {
       { title: "8. Maksut, Vakuus & Kilometrit:", body: "Vuokraaja maksaa vuokran, lisävarusteet (lastenistuimet/korokkeet, lentokenttämaksu), lisäkilometrit ja korvaamattomat vauriot. Vakuus palautetaan tarkastuksen jälkeen." },
       { title: "9. Jatkaminen:", body: "Jatkaminen vaatii hyväksynnän vähintään 24 tuntia etukäteen. Yli 1 tunnin viivästys voidaan veloittaa lisäpäivänä." },
       { title: "10. Oikeuspaikka & GDPR:", body: "Riidat ratkaistaan Kreikan tuomioistuimissa. Henkilötietoja käsitellään GDPR:n ja Kreikan verolainsäädännön (AADE/myDATA) mukaisesti." },
+    ],
+  },
+  he: {
+    dir: "rtl",
+    bannerTitle: "הסכם שכירות רכב",
+    termsBanner: "תנאי שכירות רכב",
+    termsHeading: "תנאים כלליים לשכירות רכב (נהיגה עצמית)",
+    shortDeclaration:
+      "קראתי ואני מסכים לתנאי הסכם השכירות הזה. במקרה של תשלום בכרטיס אשראי/חיוב, חתימתי להלן חלה על כל ההתחייבויות הנובעות מהסכם זה. שום ביטוח אינו מכסה נזקים לצמיגים, לפנים הרכב או לחלק התחתון של הרכב. כל דוחות התנועה חלים על השוכר. מדיניות דלק: זהה לזהה / מלא-מלא.",
+    signatureLabel: "חתימת השוכר (אישור תנאים)",
+    articles: [
+      { title: "1. מסירה והחזרה:", body: "השוכר קיבל את הרכב במצב תקין ומצוין כמפורט בתרשים בעמוד 1 ומתחייב להחזירו במועד ובמקום שנקבעו יחד עם כל המסמכים והמפתחות." },
+      { title: "2. נהגים ורישיון נהיגה:", body: "הרכב יונהג אך ורק על ידי השוכר והנהגים הנוספים הרשומים בהסכם זה המחזיקים ברישיון נהיגה תקף לקטגוריית הרכב." },
+      { title: "3. מדיניות דלק:", body: "חלה מדיניות «זהה לזהה / מלא-מלא». יש להחזיר את הרכב עם אותה כמות דלק. דלק חסר יחויב על חשבון השוכר." },
+      { title: "4. מגבלות שימוש:", body: "אסור בהחלט: השכרת משנה, הסעת נוסעים בשכר, נהיגה תחת השפעת אלכוהול/סמים, נהיגת שטח (דרכי עפר/חופים), גרירה או עלייה למעבורת ללא אישור בכתב." },
+      { title: "5. ביטוח והחרגות:", body: "הרכב מכוסה בביטוח חובה לצד ג' ובכיסויים שנבחרו בעמוד 1 (CDW/FDW/PAI/TP). אין כיסוי לצמיגים, חישוקים, פנים הרכב, מרכב תחתון, אובדן מפתחות, תדלוק שגוי או רשלנות." },
+      { title: "6. תאונה או תקלה:", body: "במקרה של תאונה, גניבה או תקלה יש להודיע מיד לחברת ההשכרה ולמשטרה. אין לבצע תיקונים ללא אישור." },
+      { title: "7. עבירות תנועה ודוחות:", body: "כל דוחות התנועה, החניה וכבישי האגרה במהלך תקופת השכירות חלים באופן בלעדי על השוכר." },
+      { title: "8. תשלומים, פיקדון וקילומטראז':", body: "השוכר ישלם את דמי השכירות, התוספות (כיסאות בטיחות/בוסטרים, דמי שדה תעופה), קילומטרים עודפים ונזקים שאינם מכוסים. הפיקדון יוחזר לאחר בדיקה." },
+      { title: "9. הארכת שכירות:", body: "כל הארכה מחייבת אישור מראש לפחות 24 שעות לפני המועד. איחור של מעל שעה עלול להיות מחויב כיום שכירות נוסף." },
+      { title: "10. סמכות שיפוט ופרטיות (GDPR):", body: "סמכות השיפוט הבלעדית היא לבתי המשפט ביוון. הנתונים האישיים מעובדים בהתאם ל-GDPR ולחוקי המס ביוון (AADE/myDATA)." },
     ],
   },
 };

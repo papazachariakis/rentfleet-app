@@ -240,7 +240,7 @@ export function buildAgreementHtml(data: BookingDocPayload) {
       <!-- TERMS GR & EN -->
       <div class="ra-terms">
         <p><strong>ΔΙΑΒΑΣΑ ΤΟΥΣ ΟΡΟΥΣ ΠΟΥ ΑΝΑΦΕΡΟΝΤΑΙ ΣΤΟ ΠΑΡΟΝ ΜΙΣΘΩΤΗΡΙΟ ΣΥΜΒΟΛΑΙΟ ΚΑΙ ΣΥΜΦΩΝΩ ΑΠΟΛΥΤΩΣ.</strong> ΣΕ ΠΕΡΙΠΤΩΣΗ ΠΟΥ Η ΠΛΗΡΩΜΗ ΠΡΑΓΜΑΤΟΠΟΙΗΘΕΙ ΜΕ ΠΙΣΤΩΤΙΚΗ/ΧΡΕΩΣΤΙΚΗ ΚΑΡΤΑ, Η ΚΑΤΩΘΙ ΥΠΟΓΡΑΦΗ ΜΟΥ ΙΣΧΥΕΙ ΓΙΑ ΚΑΘΕ ΑΠΑΙΤΗΣΗ ΤΗΣ ΕΚΜΙΣΘΩΤΡΙΑΣ ΠΟΥ ΑΠΟΡΡΕΕΙ ΑΠΟ ΤΟ ΠΑΡΟΝ ΣΥΜΒΟΛΑΙΟ. <strong>ΚΑΜΙΑ ΑΣΦΑΛΕΙΑ ΔΕΝ ΚΑΛΥΠΤΕΙ ΖΗΜΙΕΣ ΣΤΑ ΕΛΑΣΤΙΚΑ, ΣΤΟ ΕΣΩΤΕΡΙΚΟ ΚΑΙ ΣΤΟ ΚΑΤΩ ΜΕΡΟΣ ΤΟΥ ΑΥΤΟΚΙΝΗΤΟΥ.</strong> ΟΛΕΣ ΟΙ ΠΑΡΑΒΑΣΕΙΣ Κ.Ο.Κ. ΠΛΗΡΩΝΟΝΤΑΙ ΑΠΟ ΤΟΝ ΕΝΟΙΚΙΑΣΤΗ. ΠΟΛΙΤΙΚΗ ΚΑΥΣΙΜΟΥ: ΙΔΙΟ ΜΕ ΙΔΙΟ / ΓΕΜΑΤΟ ΜΕ ΓΕΜΑΤΟ.</p>
-        <p><strong>${esc(lang.shortDeclaration)}</strong></p>
+        <p${lang.dir === "rtl" ? ' dir="rtl" style="text-align:right"' : ""}><strong>${esc(lang.shortDeclaration)}</strong></p>
         ${data.notes ? `<p><strong>Σημειώσεις / Notes:</strong> ${esc(data.notes)}</p>` : ""}
       </div>
 
@@ -458,7 +458,7 @@ export function buildAgreementHtml(data: BookingDocPayload) {
         <p><strong>10. Εφαρμοστέο Δίκαιο &amp; Προσωπικά Δεδομένα:</strong> Για κάθε διαφορά αρμόδια είναι τα Δικαστήρια της έδρας της εκμισθώτριας. Τα προσωπικά δεδομένα τηρούνται σύμφωνα με τον GDPR και τη φορολογική νομοθεσία (Ψηφιακό Πελατολόγιο ΑΑΔΕ / myDATA).</p>
       </div>
 
-      <div class="ra-terms-col">
+      <div class="ra-terms-col"${lang.dir === "rtl" ? ' dir="rtl" style="text-align:right"' : ""}>
         <h3>${esc(lang.termsHeading)}</h3>
         ${secondLangArticlesHtml}
       </div>
